@@ -6,16 +6,18 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 import pytest
+from pydantic import TypeAdapter
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from firmloop.agent.phases import default_verify
 from firmloop.agent.templates import load_api_header
 from firmloop.db import repo
-from firmloop.db.models import Run
+from firmloop.db.models import Run, Version
 from firmloop.errors import AppError, ErrorCode
 from firmloop.hardware.registry import Registry
 from firmloop.spec import models as m
-from firmloop.verify import CheckResult, VerifyReport
+from firmloop.verify import CheckResult, VerifyReport, pick_replay_cases
 from support.live import LiveHarness, live_harness, new_orchestrator
 from support.orchestration import (
     SPEC_TWO,
@@ -240,3 +242,64 @@ async def test_failed_verification_rejects_the_candidate_and_restores_the_previo
         types = h.bus.types(failed.id)
         assert types.index("verify.check") < types.index("run.finished")
         assert types[-1] == "run.finished"
+
+
+def _flip_flags(tests: list[m.TestCase]) -> list[m.TestCase]:
+    """The same tests with every on/off expectation inverted, so the version's code fails them."""
+    flipped = [t.model_copy(deep=True) for t in tests]
+    for case in flipped:
+        for step in case.scenario.steps:
+            for exp in step.expect:
+                if exp.op == "eq" and isinstance(exp.value, bool):
+                    exp.value = not exp.value
+    return flipped
+
+
+async def test_rollback_replays_the_stored_tests_on_the_board(
+    engine: AsyncEngine, registry: Registry
+) -> None:
+    async with live_harness(engine, registry) as h:
+        first = await _succeed(h, SPEC_TWO.model_copy(update={"summary": "v1"}))
+        await _succeed(h, SPEC_TWO, followup=True)
+        v1 = first.result_version_id or ""
+
+        run = await h.settle(await h.orch.rollback(v1))
+
+        assert (run.kind, run.status) == ("rollback", "succeeded"), run.failure_message
+        checks = await repo.get_device_checks(engine, run.id)
+        kinds = [(c.kind, c.status) for c in checks]
+        assert kinds[0] == ("hello", "passed")
+        assert ("self_check", "skipped_virtual") in kinds
+        replayed = [c for c in checks if c.kind == "onboard_test"]
+        assert replayed and all(c.status == "passed" for c in replayed)
+        assert (await h.target.hello()).fw == v1
+
+
+async def test_rollback_of_a_version_whose_stored_test_now_fails_restores_the_board(
+    engine: AsyncEngine, registry: Registry
+) -> None:
+    async with live_harness(engine, registry) as h:
+        first = await _succeed(h, SPEC_TWO.model_copy(update={"summary": "v1"}))
+        second = await _succeed(h, SPEC_TWO, followup=True)
+        v1, v2 = first.result_version_id or "", second.result_version_id or ""
+        version = await repo.get_version(engine, v1)
+        assert version is not None
+        flipped = _flip_flags(repo.version_tests(version))
+        async with engine.begin() as conn:
+            await conn.execute(
+                update(Version)
+                .where(Version.id == v1)
+                .values(tests_json=TypeAdapter(list[m.TestCase]).dump_json(flipped).decode())
+            )
+
+        run = await h.settle(await h.orch.rollback(v1))
+
+        assert (run.status, run.failure_code) == ("failed", "VERIFY_FAILED")
+        first_replayed = pick_replay_cases(flipped)[0].id
+        assert (run.failure_message or "").startswith(f"{first_replayed}: ")
+        stored = await repo.get_version(engine, v1)
+        assert stored is not None and (stored.status, stored.number) == ("promoted", 1)
+        state = await repo.get_device_state(engine)
+        assert (state.expected_version_id, state.pending_version_id) == (v2, None)
+        hello = await h.target.hello()
+        assert (hello.fw, hello.test) == (v2, False)

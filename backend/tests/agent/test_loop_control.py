@@ -373,7 +373,7 @@ async def test_manual_code_failure_is_not_retried(engine: AsyncEngine, registry:
     assert len(await repo.get_attempts(engine, run.id)) == 1
 
 
-async def test_rollback_reloads_and_checks_hello_only(
+async def test_rollback_reloads_and_replays_the_version_tests(
     engine: AsyncEngine, registry: Registry
 ) -> None:
     h = await make(engine, registry, auto_approve=True)
@@ -388,7 +388,11 @@ async def test_rollback_reloads_and_checks_hello_only(
 
     assert (run.kind, run.status, run.target_version_id) == ("rollback", "succeeded", v1)
     assert run.result_version_id == v1
-    assert h.verify.calls[-1] == (v1, True, 0)
+    stored = await repo.get_version(engine, v1)
+    assert stored is not None
+    stored_tests = repo.version_tests(stored)
+    assert stored_tests
+    assert h.verify.calls[-1] == (v1, False, len(stored_tests))
     assert h.target.loaded[-1] == v1
     state = await repo.get_device_state(engine)
     assert state.expected_version_id == v1

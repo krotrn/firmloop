@@ -522,9 +522,10 @@ _DESCRIPTIONS = {
     "diff_versions": "Compare a version with another version of the same session (against): "
     "returns the spec changes and both versions' code. Then call rollback to put one of them on "
     "the device, or start_run to change the program.",
-    "rollback": "Put an earlier promoted version back on the device; starts a run of kind "
-    "rollback. When device_mode is real, ask the user first. Then call work(run_id) until it "
-    "returns finished.",
+    "rollback": "Put an earlier promoted version back on the device and test it there (hello, "
+    "self-check, replay of its stored tests); starts a run of kind rollback. If a check fails, "
+    "the run fails, names the check, and the previous program is restored. When device_mode is "
+    "real, ask the user first. Then call work(run_id) until it returns finished.",
     "device_status": "Read the device (mode, connection, running version) and the latest "
     "telemetry with its age in telemetry_age_ms. wait_ms (0..5000) waits first, so values "
     "changed by set_sensor or override can settle. Then call set_sensor or override to change "

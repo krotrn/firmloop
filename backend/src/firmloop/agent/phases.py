@@ -985,14 +985,9 @@ class Phases:
                 run.session_id,
             )
 
-        report = await self.d.verify(
-            target,
-            version.id,
-            repo.run_tests(run),
-            self.d.registry,
-            hello_only=run.kind == "rollback",
-            on_check=on_check,
-        )
+        # A rollback (deploy) has no tests of its own: it replays the tests the version passed.
+        cases = repo.version_tests(version) if run.kind == "rollback" else repo.run_tests(run)
+        report = await self.d.verify(target, version.id, cases, self.d.registry, on_check=on_check)
         if not report.ok:
             code = report.failure_code
             if code is None or code not in RUN_FAILURE_CODES:
