@@ -97,7 +97,7 @@ Local models are slow on a 4 GB GPU; `.env` sets `OLLAMA_TIMEOUT_S=300` and `OLL
 
 Instead of an API key, you can let a chat app write the AI steps. Claude Code is the supported client.
 
-Pick **Chat app (MCP)** as the provider in Settings. The chat app answers the AI steps. FirmLoop still runs every other step (safety check, native tests, build, flash and verification), and the browser shows the run live, including a "Waiting for chat" step while the chat is working.
+Pick **Chat app (MCP)** as the provider, in Settings or in the **Provider** dropdown next to **Send**. The dropdown changes the same setting, so the pick stays until you change it back. The chat app answers the AI steps. FirmLoop still runs every other step (safety check, native tests, build, flash and verification), and the browser shows the run live, including a "Waiting for chat" step while the chat is working.
 
 Connect Claude Code to the FirmLoop server (the stack must be running):
 
@@ -131,6 +131,10 @@ The chat proposes a spec and shows it to you. Reply yes to confirm, and the chat
 
 The chat moves the virtual temperature sensor and reports whether the fan turned on.
 
+**Starting a run in the browser.** With the chat provider selected you can also send a request from the web UI. The run then waits at "Waiting for chat" until you tell the chat app to take it over, for example:
+
+> Continue the FirmLoop run that is waiting in session "Fan demo"
+
 **What the chat may do.** It can start and follow runs, answer questions and confirm or reject specs. It can list and compare versions, read the device status and telemetry, and in virtual mode move sensors. It can also roll back, set overrides and reboot a real board. Its tool descriptions tell it to ask you before each of these on a real board. Settings (provider, device mode and the rest) stay in the browser.
 
 **Limits**
@@ -139,7 +143,6 @@ The chat moves the virtual temperature sensor and reports whether the fan turned
 - The chat has 300 s to answer each step (`CHAT_TIMEOUT_S`). If it does not, the run fails with `LLM_TIMEOUT`.
 - The chat cannot be the fallback provider.
 - Benchmarks use the API providers only.
-- The "Waiting for chat" step is not restored after a page reload.
 
 ---
 
