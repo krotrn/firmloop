@@ -1,0 +1,4 @@
+id: t07_buzzer_overheat
+tier: 1
+request: "Sound the buzzer when the temperature reaches 40 degrees or more. Silence it once the temperature is back below 39.5 degrees."
+followups: []

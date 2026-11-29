@@ -1,0 +1,4 @@
+id: t01_fan_threshold
+tier: 1
+request: "Turn the fan on when the temperature is above 30 degrees."
+followups: []

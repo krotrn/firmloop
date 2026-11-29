@@ -1,0 +1,29 @@
+- id: s1
+  title: LED off when the button is not pressed
+  given: { button: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, hold_ms: 500 }
+- id: s2
+  title: LED on while the button is held
+  given: { button: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: LED off again after release
+  given: { button: true }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { button: false }
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 500 }

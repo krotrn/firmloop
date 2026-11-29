@@ -1,0 +1,48 @@
+- id: s1
+  title: Fan stays off below the threshold
+  given: { temp: 25.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 29.9 }
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: Fan turns on when it gets hot
+  given: { temp: 25.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false }
+    - at_ms: 1000
+      set: { temp: 35.0 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Exactly 30.0 is not above the threshold, 30.1 is
+  given: { temp: 30.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 30.1 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+- id: s4
+  title: Fan stays on until the temperature drops below 29.5
+  given: { temp: 31.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { temp: 29.7 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+    - at_ms: 2000
+      set: { temp: 29.4 }
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200, hold_ms: 300 }

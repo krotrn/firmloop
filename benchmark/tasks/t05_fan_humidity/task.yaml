@@ -1,0 +1,4 @@
+id: t05_fan_humidity
+tier: 1
+request: "Run the fan when the humidity goes above 70 percent. Turn it off once the humidity falls below 68 percent."
+followups: []

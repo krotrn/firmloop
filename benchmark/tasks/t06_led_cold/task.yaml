@@ -1,0 +1,4 @@
+id: t06_led_cold
+tier: 1
+request: "Turn the LED on when the temperature falls below 18 degrees. Turn it off once the temperature is back above 18.5 degrees."
+followups: []

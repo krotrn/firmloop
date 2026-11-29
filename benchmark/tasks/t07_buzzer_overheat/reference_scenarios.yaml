@@ -1,0 +1,48 @@
+- id: s1
+  title: Buzzer silent at normal temperature
+  given: { temp: 25.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 39.9 }
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: Buzzer sounds when overheated
+  given: { temp: 25.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { temp: 50.0 }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Exactly 40.0 sounds the buzzer
+  given: { temp: 39.9 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 40.0 }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+- id: s4
+  title: Buzzer stays on until the temperature drops below 39.5
+  given: { temp: 45.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { temp: 39.7 }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+    - at_ms: 2000
+      set: { temp: 39.4 }
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200, hold_ms: 300 }

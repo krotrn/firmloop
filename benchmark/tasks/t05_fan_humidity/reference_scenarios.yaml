@@ -1,0 +1,48 @@
+- id: s1
+  title: Fan stays off in dry air
+  given: { humidity: 50.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { humidity: 69.9 }
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: Fan turns on in humid air
+  given: { humidity: 50.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { humidity: 85.0 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Exactly 70.0 is not above the threshold, 70.1 is
+  given: { humidity: 70.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { humidity: 70.1 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+- id: s4
+  title: Fan stays on until the humidity drops below 68
+  given: { humidity: 75.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { humidity: 68.2 }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+    - at_ms: 2000
+      set: { humidity: 67.9 }
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200, hold_ms: 300 }

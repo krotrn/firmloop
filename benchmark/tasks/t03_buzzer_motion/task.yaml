@@ -1,0 +1,4 @@
+id: t03_buzzer_motion
+tier: 1
+request: "Sound the buzzer while motion is detected and keep it silent when there is none."
+followups: []

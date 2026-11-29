@@ -1,0 +1,29 @@
+- id: s1
+  title: Fan runs with no motion
+  given: { motion: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: Fan stops when motion appears
+  given: { motion: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { motion: true }
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Fan runs again when the motion ends
+  given: { motion: true }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: fan, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { motion: false }
+      expect:
+        - { channel: fan, op: eq, value: true, within_ms: 200, hold_ms: 500 }

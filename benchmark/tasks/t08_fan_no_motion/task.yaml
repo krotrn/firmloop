@@ -1,0 +1,4 @@
+id: t08_fan_no_motion
+tier: 1
+request: "Run the fan whenever no motion is detected, and turn it off as soon as motion is detected."
+followups: []

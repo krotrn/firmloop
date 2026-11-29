@@ -1,0 +1,4 @@
+id: t02_led_dark
+tier: 1
+request: "Turn the LED on when the light level drops below 500. Turn it off again once the light level is back above 600."
+followups: []

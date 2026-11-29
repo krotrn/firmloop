@@ -1,0 +1,48 @@
+- id: s1
+  title: LED stays off in bright light
+  given: { light: 2000 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { light: 700 }
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: LED turns on in the dark
+  given: { light: 2000 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { light: 100 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Exactly 500 is not below the threshold, 499 is
+  given: { light: 500 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { light: 499 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+- id: s4
+  title: LED stays on until the light rises above 600
+  given: { light: 300 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { light: 599 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+    - at_ms: 2000
+      set: { light: 601 }
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 300 }

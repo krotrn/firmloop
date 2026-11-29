@@ -1,0 +1,29 @@
+- id: s1
+  title: Buzzer silent with no motion
+  given: { motion: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, hold_ms: 500 }
+- id: s2
+  title: Buzzer sounds when motion appears
+  given: { motion: false }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { motion: true }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Buzzer stops when the motion ends
+  given: { motion: true }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { motion: false }
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200, hold_ms: 500 }

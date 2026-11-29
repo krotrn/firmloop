@@ -1,0 +1,48 @@
+- id: s1
+  title: LED stays off when it is warm
+  given: { temp: 22.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 18.2 }
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 500 }
+- id: s2
+  title: LED turns on when it is cold
+  given: { temp: 22.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200 }
+    - at_ms: 1000
+      set: { temp: 10.0 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+- id: s3
+  title: Exactly 18.0 is not below the threshold, 17.9 is
+  given: { temp: 18.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: false, hold_ms: 500 }
+    - at_ms: 1000
+      set: { temp: 17.9 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+- id: s4
+  title: LED stays on until the temperature rises above 18.5
+  given: { temp: 15.0 }
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200 }
+    - at_ms: 1000
+      set: { temp: 18.4 }
+      expect:
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 500 }
+    - at_ms: 2000
+      set: { temp: 18.6 }
+      expect:
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 300 }
