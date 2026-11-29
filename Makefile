@@ -106,9 +106,14 @@ bench: ## Run benchmark: make bench PROVIDER=gemini [TASKS=t01,t02] (not impleme
 	@echo "bench: not implemented yet (benchmark tasks)"
 	@exit 1
 
-bench-validate: ## Check benchmark reference logic and mutants (not implemented yet, benchmark tasks)
-	@echo "bench-validate: not implemented yet (benchmark tasks)"
-	@exit 1
+# Own compose project and runner like test-backend, so it works while the stack is running; the
+# project is always removed.
+# Own compose project (name overridable) so several checks can run at once next to test-backend.
+BENCH_PROJECT ?= firmloop-bench
+bench-validate: ## Check benchmark reference logic and mutants: make bench-validate [TASKS=t01,t02] [BENCH_PROJECT=name]
+	trap 'docker compose -p $(BENCH_PROJECT) down -v --remove-orphans' EXIT; trap 'exit 130' INT TERM; \
+	mkdir -p backend/.venv && docker compose -p $(BENCH_PROJECT) $(BACKEND_RUN_ARGS) \
+	uv run python scripts/bench_validate.py $(if $(TASKS),--tasks $(TASKS))
 
 db-reset: ## Delete ./data (asks first) (not implemented yet)
 	@echo "db-reset: not implemented yet"

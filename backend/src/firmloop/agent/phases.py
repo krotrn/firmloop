@@ -130,6 +130,34 @@ class NativeRunner(Protocol):
     ) -> NativeTestResult: ...
 
 
+async def run_native_tests(
+    runner: NativeRunner, registry: Registry, code: str, tests: list[m.TestCase]
+) -> NativeTestResult:
+    """Compile `code` and run every test natively, in as many requests as the runner needs."""
+    files = {
+        "user_logic.cpp": code,
+        "channels.generated.cpp": generate_channels_cpp(registry, NATIVE_FW_ID),
+    }
+    cases = [CaseIn(id=t.id, script=build_script(t, registry)) for t in tests]
+    combined: NativeTestResult | None = None
+    for start in range(0, len(cases), MAX_CASES_PER_REQUEST):
+        part = await runner.native_test(files, cases[start : start + MAX_CASES_PER_REQUEST])
+        if not part.compile_ok:
+            return part
+        if combined is None:
+            combined = part
+        else:
+            combined = combined.model_copy(
+                update={
+                    "cases": [*combined.cases, *part.cases],
+                    "duration_ms": combined.duration_ms + part.duration_ms,
+                }
+            )
+    if combined is None:
+        raise AppError(ErrorCode.INTERNAL, "The run has no tests.")
+    return combined
+
+
 class VerifyFn(Protocol):
     def __call__(
         self,
@@ -827,30 +855,7 @@ class Phases:
 
     async def _native_test(self, code: str, tests: list[m.TestCase]) -> NativeTestResult:
         """Compile and run every test natively, in as many requests as the runner needs."""
-        files = {
-            "user_logic.cpp": code,
-            "channels.generated.cpp": generate_channels_cpp(self.d.registry, NATIVE_FW_ID),
-        }
-        cases = [CaseIn(id=t.id, script=build_script(t, self.d.registry)) for t in tests]
-        combined: NativeTestResult | None = None
-        for start in range(0, len(cases), MAX_CASES_PER_REQUEST):
-            part = await self.d.runner.native_test(
-                files, cases[start : start + MAX_CASES_PER_REQUEST]
-            )
-            if not part.compile_ok:
-                return part
-            if combined is None:
-                combined = part
-            else:
-                combined = combined.model_copy(
-                    update={
-                        "cases": [*combined.cases, *part.cases],
-                        "duration_ms": combined.duration_ms + part.duration_ms,
-                    }
-                )
-        if combined is None:
-            raise AppError(ErrorCode.INTERNAL, "The run has no tests.")
-        return combined
+        return await run_native_tests(self.d.runner, self.d.registry, code, tests)
 
     async def _retry_or_fail(
         self,
