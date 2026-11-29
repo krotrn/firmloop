@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ProviderPicker } from "@/components/workspace/provider-picker";
 import { useCreateRun } from "@/hooks/queries/use-runs";
 import { isWorking } from "@/lib/run-status";
 import { useCancelWaiting } from "@/providers/cancel-waiting-provider";
@@ -94,14 +95,17 @@ export function RequestBox({
             </span>
           )}
         </div>
-        <Button type="submit" disabled={!canSend}>
-          {sending ? (
-            <Loader2Icon className="animate-spin" data-icon="inline-start" />
-          ) : (
-            <SendIcon data-icon="inline-start" />
-          )}
-          Send
-        </Button>
+        <div className="flex items-center gap-3">
+          <ProviderPicker disabled={runInProgress || sending} />
+          <Button type="submit" disabled={!canSend}>
+            {sending ? (
+              <Loader2Icon className="animate-spin" data-icon="inline-start" />
+            ) : (
+              <SendIcon data-icon="inline-start" />
+            )}
+            Send
+          </Button>
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-destructive text-sm">

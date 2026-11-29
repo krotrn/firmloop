@@ -17,16 +17,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useHealthQuery } from "@/hooks/queries/use-health";
 import { useSettings, useUpdateSettings } from "@/hooks/queries/use-settings";
+import { providerChoices, providerLabel, type Provider } from "@/lib/providers";
 import type { Settings, SettingsUpdate } from "@/services/settings.service";
 
-type Provider = Settings["llm_provider"];
 type DeviceMode = Settings["device_mode"];
 
 const NO_FALLBACK = "none";
-const PROVIDER_LABELS: Partial<Record<Provider, string>> = {
-  chat: "Chat app (MCP)",
-};
-const providerLabel = (p: Provider): string => PROVIDER_LABELS[p] ?? p;
 const MIN_ATTEMPTS = 1;
 const MAX_ATTEMPTS = 8;
 
@@ -159,9 +155,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const voiceInput = edits.voice_input_enabled ?? settings.voice_input_enabled;
   const speak = edits.speak_results ?? settings.speak_results;
 
-  const providers = Array.from(
-    new Set<Provider>([...settings.available_providers, settings.llm_provider])
-  );
+  const providers = providerChoices(settings);
   const fallbackChoices = providers.filter(
     (p) => p !== provider && p !== "chat"
   );

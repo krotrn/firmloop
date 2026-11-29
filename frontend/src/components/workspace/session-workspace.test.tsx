@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/fetcher";
 import { CancelWaitingProvider } from "@/providers/cancel-waiting-provider";
 import { EventsProvider } from "@/providers/events-provider";
 import { deviceService, type DeviceStatus } from "@/services/device.service";
+import { settingsService } from "@/services/settings.service";
 import { hardwareService } from "@/services/hardware.service";
 import { runsService, type Run } from "@/services/runs.service";
 import { sessionsService, type Session } from "@/services/sessions.service";
@@ -82,6 +83,17 @@ function mockData({
       .spyOn(runsService, "listSessionRuns")
       .mockResolvedValue({ items: runs, next_cursor: null }),
     getDevice: vi.spyOn(deviceService, "getDevice").mockResolvedValue(device),
+    getSettings: vi.spyOn(settingsService, "getSettings").mockResolvedValue({
+      auto_approve: false,
+      available_providers: ["gemini", "chat"],
+      device_mode: "virtual",
+      llm_fallback_provider: null,
+      llm_model: "gemini-test",
+      llm_provider: "gemini",
+      max_attempts: 5,
+      speak_results: false,
+      voice_input_enabled: true,
+    }),
   };
 }
 
