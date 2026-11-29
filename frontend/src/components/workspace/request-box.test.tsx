@@ -6,8 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RequestBox } from "@/components/workspace/request-box";
 import type { VoiceInput, VoiceOutput } from "@/lib/voice/types";
+import { ApiError } from "@/lib/fetcher";
 import { CancelWaitingProvider } from "@/providers/cancel-waiting-provider";
 import { VoiceProvider } from "@/providers/voice-provider";
+import { controlService } from "@/services/control.service";
 import { runsService, type Run } from "@/services/runs.service";
 import { settingsService, type Settings } from "@/services/settings.service";
 
@@ -49,7 +51,11 @@ const settings = (voice: boolean): Settings => ({
   voice_input_enabled: voice,
 });
 
-function renderBox(input: VoiceInput, output = silentOutput()) {
+function renderBox(
+  input: VoiceInput,
+  output = silentOutput(),
+  latestRunStatus: string | null = null
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -57,7 +63,11 @@ function renderBox(input: VoiceInput, output = silentOutput()) {
     <QueryClientProvider client={client}>
       <CancelWaitingProvider>
         <VoiceProvider input={input} output={output}>
-          <RequestBox sessionId="s1" latestRunStatus={null} onSent={vi.fn()} />
+          <RequestBox
+            sessionId="s1"
+            latestRunStatus={latestRunStatus}
+            onSent={vi.fn()}
+          />
         </VoiceProvider>
       </CancelWaitingProvider>
     </QueryClientProvider>
@@ -181,6 +191,93 @@ describe("RequestBox voice input", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(
       "Microphone access is blocked"
+    );
+  });
+});
+
+describe("RequestBox control mode", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(settingsService, "getSettings").mockResolvedValue(settings(true));
+  });
+
+  const controlMode = () =>
+    userEvent.click(screen.getByRole("button", { name: "Control" }));
+
+  it("sends the text as a command, then shows and speaks the reply", async () => {
+    const send = vi.spyOn(controlService, "send").mockResolvedValue({
+      intent: { kind: "query", channel: "temp" },
+      reply: "temp is 31.5 °C.",
+      executed: false,
+    });
+    const create = vi.spyOn(runsService, "createRun");
+    const output = renderBox(new FakeVoiceInput());
+    await waitFor(() => expect(settingsService.getSettings).toHaveBeenCalled());
+
+    await controlMode();
+    expect(screen.getByRole("button", { name: "Control" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await userEvent.type(textbox(), "what's the temperature?");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByText("temp is 31.5 °C.")).toBeInTheDocument();
+    expect(send).toHaveBeenCalledWith("what's the temperature?");
+    expect(create).not.toHaveBeenCalled();
+    expect(output.speak).toHaveBeenCalledWith("temp is 31.5 °C.");
+    expect(textbox()).toHaveValue("");
+  });
+
+  it("works while a run is in progress and shows a refusal", async () => {
+    vi.spyOn(controlService, "send").mockRejectedValue(
+      new ApiError(409, "RUN_ACTIVE", "Another run is in progress.")
+    );
+    renderBox(new FakeVoiceInput(), silentOutput(), "coding");
+    await controlMode();
+    expect(screen.queryByText("A run is in progress.")).not.toBeInTheDocument();
+    await userEvent.type(textbox(), "fan off for a minute");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Another run is in progress."
+    );
+    expect(textbox()).toHaveValue("fan off for a minute");
+  });
+
+  it("does not speak when spoken results are off", async () => {
+    vi.spyOn(settingsService, "getSettings").mockResolvedValue({
+      ...settings(true),
+      speak_results: false,
+    });
+    vi.spyOn(controlService, "send").mockResolvedValue({
+      intent: { kind: "unknown" },
+      reply: "I can read a value.",
+      executed: false,
+    });
+    const output = renderBox(new FakeVoiceInput());
+    await waitFor(() => expect(settingsService.getSettings).toHaveBeenCalled());
+    await controlMode();
+    await userEvent.type(textbox(), "hello");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("I can read a value.")).toBeInTheDocument();
+    expect(output.speak).not.toHaveBeenCalled();
+  });
+
+  it("goes back to starting runs in Build mode", async () => {
+    const create = vi
+      .spyOn(runsService, "createRun")
+      .mockResolvedValue({ id: "r1" } as Run);
+    renderBox(new FakeVoiceInput());
+    await controlMode();
+    await userEvent.click(screen.getByRole("button", { name: "Build" }));
+    await userEvent.type(textbox(), "blink the led");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        "s1",
+        expect.objectContaining({ request_text: "blink the led" })
+      )
     );
   });
 });
