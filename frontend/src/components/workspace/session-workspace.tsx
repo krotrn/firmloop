@@ -15,6 +15,7 @@ import { useDevice } from "@/hooks/queries/use-device";
 import { useSessionRuns } from "@/hooks/queries/use-runs";
 import { useSession } from "@/hooks/queries/use-sessions";
 import { useSessionLive } from "@/hooks/use-session-live";
+import { useSpeakResults } from "@/hooks/use-speak-results";
 import { isApiError } from "@/lib/fetcher";
 
 function WorkspaceSkeleton() {
@@ -44,6 +45,7 @@ export function SessionWorkspace({ id }: { id: string }) {
   const runs = useSessionRuns(id);
   const device = useDevice();
   useSessionLive(id);
+  useSpeakResults(id);
   // null follows the newest run; an id pins that run.
   const [pinnedRunId, setPinnedRunId] = React.useState<string | null>(null);
   // A pre-filled follow-up; the counter remounts the request box for each new draft.

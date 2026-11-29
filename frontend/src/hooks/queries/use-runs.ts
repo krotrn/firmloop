@@ -30,14 +30,16 @@ export function useCreateRun(sessionId: string) {
       requestText,
       cancelWaiting,
       baseVersionId,
+      inputMode = "text",
     }: {
       requestText: string;
       cancelWaiting: boolean;
       baseVersionId?: string;
+      inputMode?: "text" | "voice";
     }) =>
       runsService.createRun(sessionId, {
         request_text: requestText,
-        input_mode: "text",
+        input_mode: inputMode,
         cancel_waiting: cancelWaiting,
         ...(baseVersionId ? { base_version_id: baseVersionId } : {}),
       }),

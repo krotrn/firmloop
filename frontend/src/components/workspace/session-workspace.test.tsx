@@ -9,6 +9,7 @@ import { SessionWorkspace } from "@/components/workspace/session-workspace";
 import { ApiError } from "@/lib/fetcher";
 import { CancelWaitingProvider } from "@/providers/cancel-waiting-provider";
 import { EventsProvider } from "@/providers/events-provider";
+import { VoiceProvider } from "@/providers/voice-provider";
 import { deviceService, type DeviceStatus } from "@/services/device.service";
 import { settingsService } from "@/services/settings.service";
 import { hardwareService } from "@/services/hardware.service";
@@ -106,7 +107,9 @@ function renderWorkspace(id = "s1") {
     <QueryClientProvider client={queryClient}>
       <EventsProvider>
         <CancelWaitingProvider>
-          <SessionWorkspace id={id} />
+          <VoiceProvider>
+            <SessionWorkspace id={id} />
+          </VoiceProvider>
         </CancelWaitingProvider>
       </EventsProvider>
     </QueryClientProvider>
@@ -821,7 +824,9 @@ describe("switching sessions", () => {
       <QueryClientProvider client={queryClient}>
         <EventsProvider>
           <CancelWaitingProvider>
-            {await SessionPage({ params: Promise.resolve({ id }) })}
+            <VoiceProvider>
+              {await SessionPage({ params: Promise.resolve({ id }) })}
+            </VoiceProvider>
           </CancelWaitingProvider>
         </EventsProvider>
       </QueryClientProvider>

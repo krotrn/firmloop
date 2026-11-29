@@ -1,6 +1,12 @@
 "use client";
 
-import { Loader2Icon, SendIcon, XIcon } from "lucide-react";
+import {
+  Loader2Icon,
+  MicIcon,
+  SendIcon,
+  SquareIcon,
+  XIcon,
+} from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +14,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { FollowupDraft } from "@/components/workspace/deploy-failure-actions";
 import { ProviderPicker } from "@/components/workspace/provider-picker";
 import { useCreateRun } from "@/hooks/queries/use-runs";
+import { useSettings } from "@/hooks/queries/use-settings";
+import { useDictation } from "@/hooks/use-dictation";
 import { isWorking } from "@/lib/run-status";
 import { useCancelWaiting } from "@/providers/cancel-waiting-provider";
 
@@ -31,6 +39,16 @@ export function RequestBox({
   const [base, setBase] = React.useState(draft?.baseVersion ?? null);
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  // True while the text holds dictated words; clearing the box makes it typed text again.
+  const [fromVoice, setFromVoice] = React.useState(false);
+  const typedBeforeDictation = React.useRef("");
+  const dictation = useDictation((spoken) => {
+    const before = typedBeforeDictation.current;
+    setText(before && spoken ? `${before} ${spoken}` : before || spoken);
+    if (spoken) setFromVoice(true);
+  });
+  const { data: settings } = useSettings();
+  const showMic = dictation.supported && settings?.voice_input_enabled === true;
   const createRun = useCreateRun(sessionId);
   const { runWithCancelWaiting } = useCancelWaiting();
   const inputId = React.useId();
@@ -41,7 +59,8 @@ export function RequestBox({
     trimmed.length > 0 &&
     trimmed.length <= MAX_LENGTH &&
     !sending &&
-    !runInProgress;
+    !runInProgress &&
+    !dictation.listening;
 
   const send = async () => {
     if (!canSend) return;
@@ -52,6 +71,7 @@ export function RequestBox({
         createRun.mutateAsync({
           requestText: trimmed,
           cancelWaiting,
+          inputMode: fromVoice ? "voice" : "text",
           ...(base ? { baseVersionId: base.id } : {}),
         })
       );
@@ -59,6 +79,7 @@ export function RequestBox({
       if (run === undefined) return;
       setText("");
       setBase(null);
+      setFromVoice(false);
       onSent();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send the request");
@@ -84,7 +105,11 @@ export function RequestBox({
         placeholder="What should the board do?"
         rows={3}
         autoFocus={draft !== null}
-        onChange={(event) => setText(event.target.value)}
+        readOnly={dictation.listening}
+        onChange={(event) => {
+          setText(event.target.value);
+          if (event.target.value.trim() === "") setFromVoice(false);
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
@@ -109,6 +134,7 @@ export function RequestBox({
               </Button>
             </span>
           )}
+          {dictation.listening && <span>Listening…</span>}
           {runInProgress && <span>A run is in progress.</span>}
           {text.length > COUNTER_FROM && (
             <span
@@ -124,6 +150,28 @@ export function RequestBox({
         </div>
         <div className="flex items-center gap-3">
           <ProviderPicker disabled={runInProgress || sending} />
+          {showMic && (
+            <Button
+              type="button"
+              variant={dictation.listening ? "destructive" : "outline"}
+              size="icon"
+              aria-label={
+                dictation.listening ? "Stop listening" : "Speak a request"
+              }
+              aria-pressed={dictation.listening}
+              disabled={sending}
+              onClick={() => {
+                if (dictation.listening) {
+                  dictation.stop();
+                  return;
+                }
+                typedBeforeDictation.current = text.trim();
+                dictation.start();
+              }}
+            >
+              {dictation.listening ? <SquareIcon /> : <MicIcon />}
+            </Button>
+          )}
           <Button type="submit" disabled={!canSend}>
             {sending ? (
               <Loader2Icon className="animate-spin" data-icon="inline-start" />
@@ -134,6 +182,11 @@ export function RequestBox({
           </Button>
         </div>
       </div>
+      {dictation.error && (
+        <p role="status" className="text-destructive text-sm">
+          {dictation.error}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}
