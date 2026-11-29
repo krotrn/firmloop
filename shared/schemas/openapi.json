@@ -538,6 +538,17 @@
       "CreateRunBody": {
         "additionalProperties": false,
         "properties": {
+          "base_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version Id"
+          },
           "cancel_waiting": {
             "default": false,
             "title": "Cancel Waiting",

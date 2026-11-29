@@ -35,6 +35,7 @@ class CreateRunBody(BaseModel):
 
     request_text: str = Field(min_length=1, max_length=TEXT_MAX)
     input_mode: Literal["text", "voice"]
+    base_version_id: str | None = None
     cancel_waiting: bool = False
 
 
@@ -105,6 +106,7 @@ async def create_run(
         session_id,
         body.request_text,
         input_mode=body.input_mode,
+        base_version_id=body.base_version_id,
         cancel_waiting=body.cancel_waiting,
     )
     return await run_out(engine, registry, orchestrator.chat, run)

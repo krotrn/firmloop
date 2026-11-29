@@ -639,3 +639,75 @@ async def test_run_hides_the_chat_task_of_another_run(
         waiting.cancel()
 
     assert shown["chat_task"] is None
+
+
+# --- building on a chosen version -----
+
+
+async def _succeeded_followup(api: Api, session_id: str, spec: Any) -> dict[str, Any]:
+    api.queue(_followup(spec), code_reply(GOOD_CODE))
+    api.runner.outcomes.append("pass")
+    run = await api.request(session_id, "change it")
+    assert run["status"] == "awaiting_confirmation"
+    await api.client.post(f"/api/runs/{run['id']}/confirm", json={})
+    done = await api.settle(run["id"])
+    assert done["status"] == "succeeded", done["failure"]
+    return done
+
+
+async def test_create_run_builds_on_a_chosen_older_version(
+    engine: AsyncEngine, registry: Registry
+) -> None:
+    async with api_app(engine, registry) as api:
+        session_id = await api.new_session()
+        first = await _succeeded(api, session_id)
+        second = await _succeeded_followup(api, session_id, SPEC_TWO)
+        v1 = first["result_version"]
+        assert second["result_version"]["id"] != v1["id"]
+        api.queue(_followup(SPEC_TWO))
+        response = await api.client.post(
+            f"/api/sessions/{session_id}/runs",
+            json={"request_text": "fix it", "input_mode": "text", "base_version_id": v1["id"]},
+        )
+        assert response.status_code == 202
+        settled = await api.settle(response.json()["id"])
+
+    assert settled["base_version"] == {"id": v1["id"], "number": v1["number"]}
+    # the diff is against v1's spec (one scenario), not the current v2 (two)
+    assert settled["spec_diff"]["scenarios"]["added"] == ["s2"]
+
+
+async def test_create_run_without_a_base_builds_on_the_current_version(
+    engine: AsyncEngine, registry: Registry
+) -> None:
+    async with api_app(engine, registry) as api:
+        session_id = await api.new_session()
+        await _succeeded(api, session_id)
+        second = await _succeeded_followup(api, session_id, SPEC_TWO)
+        api.queue(_followup(SPEC_TWO))
+        run = await api.request(session_id, "again")
+
+    assert run["base_version"]["id"] == second["result_version"]["id"]
+    assert run["spec_diff"]["scenarios"]["added"] == []
+
+
+async def test_create_run_refuses_a_base_that_is_not_a_promoted_version_of_the_session(
+    engine: AsyncEngine, registry: Registry
+) -> None:
+    async with api_app(engine, registry) as api:
+        session_id = await api.new_session()
+        other_session = await api.new_session()
+        other = await _succeeded(api, other_session)
+        responses = [
+            await api.client.post(
+                f"/api/sessions/{session_id}/runs",
+                json={"request_text": "x", "input_mode": "text", "base_version_id": base},
+            )
+            for base in ("01UNKNOWNVERSION0000000000", other["result_version"]["id"])
+        ]
+
+    for response in responses:
+        assert response.status_code == 422
+        error = response.json()["error"]
+        assert error["code"] == "VALIDATION"
+        assert "base_version_id" in error["details"]

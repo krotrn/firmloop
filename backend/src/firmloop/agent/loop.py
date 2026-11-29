@@ -118,11 +118,22 @@ class RunOrchestrator:
         text: str,
         *,
         input_mode: Literal["text", "voice"] = "text",
+        base_version_id: str | None = None,
         cancel_waiting: bool = False,
     ) -> Run:
+        """A request run. It builds on `base_version_id` (a promoted version of this session)
+        when given, else on the session's current version."""
         session = await repo.get_session(self._engine, session_id)
         if session is None:
             raise _not_found("Session", session_id)
+        if base_version_id is not None:
+            base = await repo.get_version(self._engine, base_version_id)
+            if base is None or base.session_id != session.id or base.status != "promoted":
+                raise AppError(
+                    ErrorCode.VALIDATION,
+                    "The base version must be a promoted version of this session.",
+                    {"base_version_id": base_version_id},
+                )
         settings = await self._settings()
         if not settings.provider_configured(settings.llm_provider):
             raise AppError(
@@ -135,7 +146,7 @@ class RunOrchestrator:
             kind="request",
             request_text=text,
             input_mode=input_mode,
-            base_version_id=session.current_version_id,
+            base_version_id=base_version_id or session.current_version_id,
             max_attempts=settings.max_attempts,
         )
         run = await self._start(work, cancel_waiting)

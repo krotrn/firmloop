@@ -556,6 +556,8 @@ export interface components {
         };
         /** CreateRunBody */
         CreateRunBody: {
+            /** Base Version Id */
+            base_version_id?: string | null;
             /**
              * Cancel Waiting
              * @default false
