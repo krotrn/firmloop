@@ -74,7 +74,7 @@ function VersionRow({
               aria-describedby={rollbackBlocked ? reasonId : undefined}
               onClick={onRollback}
             >
-              Roll back
+              Deploy
             </Button>
           )}
         </span>
@@ -121,7 +121,7 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
     try {
       await rollback.mutateAsync(id);
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not roll back";
+      const message = e instanceof Error ? e.message : "Could not deploy";
       setErrors((current) => ({ ...current, [id]: message }));
     } finally {
       setRollbackId(null);

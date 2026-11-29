@@ -214,7 +214,7 @@ class RunOrchestrator:
         return run
 
     async def rollback(self, version_id: str, *, cancel_waiting: bool = False) -> Run:
-        """Put a promoted version back on the board; verification is the hello check only."""
+        """Put a promoted version back on the board and test it there like any run."""
         version = await repo.get_version(self._engine, version_id)
         if version is None:
             raise _not_found("Version", version_id)

@@ -26,6 +26,7 @@ const run = (over: Partial<Run> = {}): Run =>
     best_attempt_id: null,
     confirmed_spec: null,
     result_version: null,
+    target_version: null,
     tests_total: null,
     ...over,
   }) as Run;

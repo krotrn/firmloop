@@ -29,14 +29,17 @@ export function useCreateRun(sessionId: string) {
     mutationFn: ({
       requestText,
       cancelWaiting,
+      baseVersionId,
     }: {
       requestText: string;
       cancelWaiting: boolean;
+      baseVersionId?: string;
     }) =>
       runsService.createRun(sessionId, {
         request_text: requestText,
         input_mode: "text",
         cancel_waiting: cancelWaiting,
+        ...(baseVersionId ? { base_version_id: baseVersionId } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({

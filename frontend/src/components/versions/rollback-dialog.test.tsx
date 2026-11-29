@@ -15,11 +15,11 @@ describe("RollbackDialog", () => {
       />
     );
     expect(
-      screen.getByRole("heading", { name: "Roll back to v4?" })
+      screen.getByRole("heading", { name: "Deploy v4?" })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "The board is re-flashed with v4; in virtual mode it is reloaded."
+        "The board is re-flashed with v4 and tested; if a check fails the board goes back to what it ran before. In virtual mode it is reloaded and tested."
       )
     ).toBeInTheDocument();
   });
@@ -35,7 +35,7 @@ describe("RollbackDialog", () => {
         onClose={onClose}
       />
     );
-    await userEvent.click(screen.getByRole("button", { name: "Roll back" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deploy" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalled();
@@ -50,6 +50,6 @@ describe("RollbackDialog", () => {
         onClose={vi.fn()}
       />
     );
-    expect(screen.getByRole("button", { name: /Roll back/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Deploy/ })).toBeDisabled();
   });
 });

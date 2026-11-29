@@ -5,6 +5,7 @@ import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RunPanel } from "@/components/workspace/run-panel";
+import { CancelWaitingProvider } from "@/providers/cancel-waiting-provider";
 import { EventsProvider } from "@/providers/events-provider";
 import type { Run } from "@/services/runs.service";
 import { FakeWebSocket } from "../../../tests/fake-websocket";
@@ -45,6 +46,7 @@ const run = (id: string): Run =>
     best_attempt_id: null,
     confirmed_spec: null,
     result_version: null,
+    target_version: null,
     tests_total: null,
     failure: null,
     started_at: "2026-01-01T00:00:00Z",
@@ -55,7 +57,9 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(() => new QueryClient());
   return (
     <QueryClientProvider client={client}>
-      <EventsProvider>{children}</EventsProvider>
+      <EventsProvider>
+        <CancelWaitingProvider>{children}</CancelWaitingProvider>
+      </EventsProvider>
     </QueryClientProvider>
   );
 }

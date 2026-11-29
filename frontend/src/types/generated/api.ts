@@ -895,6 +895,7 @@ export interface components {
             started_at: string;
             /** Status */
             status: string;
+            target_version: components["schemas"]["VersionRef"] | null;
             /** Tests Total */
             tests_total: number | null;
         };

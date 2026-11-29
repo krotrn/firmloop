@@ -1532,6 +1532,16 @@
             "title": "Status",
             "type": "string"
           },
+          "target_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tests_total": {
             "anyOf": [
               {
@@ -1563,6 +1573,7 @@
           "attempts",
           "best_attempt_id",
           "result_version",
+          "target_version",
           "failure",
           "provider",
           "model",

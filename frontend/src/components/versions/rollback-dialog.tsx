@@ -33,10 +33,11 @@ export function RollbackDialog({
     >
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>Roll back to {label}?</DialogTitle>
+          <DialogTitle>Deploy {label}?</DialogTitle>
           <DialogDescription>
-            The board is re-flashed with {label}; in virtual mode it is
-            reloaded.
+            The board is re-flashed with {label} and tested; if a check fails
+            the board goes back to what it ran before. In virtual mode it is
+            reloaded and tested.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -47,7 +48,7 @@ export function RollbackDialog({
             {pending && (
               <Loader2Icon className="animate-spin" data-icon="inline-start" />
             )}
-            Roll back
+            Deploy
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -174,7 +174,7 @@ describe("VersionsTab", () => {
     expect(diffSpy).toHaveBeenCalledWith("id3", "id2");
   });
 
-  it("hides Roll back for the version that is current and on the board", async () => {
+  it("hides Deploy for the version that is current and on the board", async () => {
     setup([version(2), version(1)], {
       current: 2,
       device: device({
@@ -187,32 +187,32 @@ describe("VersionsTab", () => {
       }),
     });
     expect(
-      within(await row(2)).queryByRole("button", { name: "Roll back" })
+      within(await row(2)).queryByRole("button", { name: "Deploy" })
     ).toBeNull();
     expect(
-      within(await row(1)).getByRole("button", { name: "Roll back" })
+      within(await row(1)).getByRole("button", { name: "Deploy" })
     ).toBeEnabled();
   });
 
-  it("keeps Roll back for a current version that is not on the board", async () => {
+  it("keeps Deploy for a current version that is not on the board", async () => {
     setup([version(2)], { current: 2 });
     expect(
-      within(await row(2)).getByRole("button", { name: "Roll back" })
+      within(await row(2)).getByRole("button", { name: "Deploy" })
     ).toBeEnabled();
   });
 
-  it("disables Roll back with the reason for a virtual-only version in real mode", async () => {
+  it("disables Deploy with the reason for a virtual-only version in real mode", async () => {
     setup([version(1, { target_kind: "virtual", firmware: null })], {
       device: device({ mode: "real" }),
     });
     const r = await row(1);
-    expect(within(r).getByRole("button", { name: "Roll back" })).toBeDisabled();
+    expect(within(r).getByRole("button", { name: "Deploy" })).toBeDisabled();
     expect(
       within(r).getByText("Verified virtually only — no firmware to flash")
     ).toBeInTheDocument();
   });
 
-  it("keeps Roll back disabled until the device status has loaded", async () => {
+  it("keeps Deploy disabled until the device status has loaded", async () => {
     let resolve: (status: DeviceStatus) => void = () => {};
     const pending = new Promise<DeviceStatus>((r) => {
       resolve = r;
@@ -221,17 +221,17 @@ describe("VersionsTab", () => {
       devicePromise: pending,
     });
     const button = within(await row(1)).getByRole("button", {
-      name: "Roll back",
+      name: "Deploy",
     });
     expect(button).toBeDisabled();
     resolve(device());
     await waitFor(() => expect(button).toBeEnabled());
   });
 
-  it("allows Roll back of a virtual-only version in virtual mode", async () => {
+  it("allows Deploy of a virtual-only version in virtual mode", async () => {
     setup([version(1, { target_kind: "virtual", firmware: null })]);
     expect(
-      within(await row(1)).getByRole("button", { name: "Roll back" })
+      within(await row(1)).getByRole("button", { name: "Deploy" })
     ).toBeEnabled();
   });
 
@@ -241,14 +241,14 @@ describe("VersionsTab", () => {
       .mockResolvedValue({ id: "run" } as Run);
     const { invalidate } = setup([version(2), version(1)]);
     await userEvent.click(
-      within(await row(1)).getByRole("button", { name: "Roll back" })
+      within(await row(1)).getByRole("button", { name: "Deploy" })
     );
     expect(
-      await screen.findByRole("heading", { name: "Roll back to v1?" })
+      await screen.findByRole("heading", { name: "Deploy v1?" })
     ).toBeInTheDocument();
     await userEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Roll back",
+        name: "Deploy",
       })
     );
     await waitFor(() => expect(rollback).toHaveBeenCalledWith("id1", false));
@@ -267,11 +267,11 @@ describe("VersionsTab", () => {
       .mockResolvedValueOnce({ id: "run" } as Run);
     setup([version(2), version(1)]);
     await userEvent.click(
-      within(await row(1)).getByRole("button", { name: "Roll back" })
+      within(await row(1)).getByRole("button", { name: "Deploy" })
     );
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Roll back",
+        name: "Deploy",
       })
     );
     await userEvent.click(
@@ -286,10 +286,10 @@ describe("VersionsTab", () => {
     );
     setup([version(2), version(1)]);
     const r = await row(1);
-    await userEvent.click(within(r).getByRole("button", { name: "Roll back" }));
+    await userEvent.click(within(r).getByRole("button", { name: "Deploy" }));
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Roll back",
+        name: "Deploy",
       })
     );
     expect(await within(r).findByRole("alert")).toHaveTextContent(

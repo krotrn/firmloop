@@ -119,10 +119,14 @@ async def test_rollback_starts_a_rollback_run(
         body = response.json()
         assert response.status_code == 202
         assert (body["kind"], body["session_id"]) == ("rollback", h.session_id)
+        assert body["target_version"] == {"id": v1, "number": 1}
         run = await harness.settle(body["id"])
         assert run.status == "succeeded"
         session = await repo.get_session(engine, h.session_id)
         assert session is not None and session.current_version_id == v1
+        listed = (await client.get(f"/api/sessions/{h.session_id}/runs")).json()["items"]
+        targets = {r["kind"]: r["target_version"] for r in listed}
+        assert targets == {"rollback": {"id": v1, "number": 1}, "request": None}
 
 
 async def test_rollback_without_a_body_is_accepted(

@@ -14,8 +14,8 @@ import type { Run, RunList } from "@/services/runs.service";
 
 export function runLabel(run: Run): string {
   if (run.kind === "rollback") {
-    const number = run.base_version?.number ?? run.result_version?.number;
-    return number != null ? `Rollback to v${number}` : "Rollback";
+    const number = run.target_version?.number;
+    return number != null ? `Deploy v${number}` : "Deploy";
   }
   if (run.kind === "manual") return "Manual edit";
   return run.request_text ?? "Request";

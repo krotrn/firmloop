@@ -53,6 +53,7 @@ const run = (id: string, over: Partial<Run> = {}): Run =>
     started_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
     finished_at: null,
     result_version: null,
+    target_version: null,
     base_version: null,
     failure: null,
     attempts: [],
@@ -435,9 +436,10 @@ describe("run history and run panel", () => {
     run("r3", {
       kind: "rollback",
       request_text: null,
-      base_version: { id: "v1", number: 2 },
+      base_version: { id: "v2", number: 2 },
+      target_version: { id: "v1", number: 1 },
       status: "succeeded",
-      result_version: { id: "v5", number: 5, status: "promoted" },
+      result_version: { id: "v1", number: 1, status: "promoted" },
     }),
     run("r2", { kind: "manual", request_text: null, status: "failed" }),
     run("r1", { status: "cancelled" }),
@@ -450,8 +452,8 @@ describe("run history and run panel", () => {
     const rows = within(list).getAllByRole("button");
     expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveTextContent("Request r4");
-    expect(rows[1]).toHaveTextContent("Rollback to v2");
-    expect(rows[1]).toHaveTextContent("v5");
+    expect(rows[1]).toHaveTextContent("Deploy v1");
+    expect(rows[1]).not.toHaveTextContent("v2");
     expect(rows[2]).toHaveTextContent("Manual edit");
     expect(rows[3]).toHaveTextContent("Request r1");
     expect(within(rows[3]!).getByText("5 minutes ago")).toHaveAttribute(
@@ -460,14 +462,14 @@ describe("run history and run panel", () => {
     );
   });
 
-  it("labels a rollback without version numbers", async () => {
+  it("labels a deploy without a version number", async () => {
     mockData({
       runs: [run("r1", { kind: "rollback", request_text: null })],
     });
     renderWorkspace();
     const list = await findHistoryList();
-    expect(within(list).getByRole("button")).toHaveTextContent(/^Rollback/);
-    expect(within(list).getByRole("button")).not.toHaveTextContent("to v");
+    expect(within(list).getByRole("button")).toHaveTextContent(/^Deploy/);
+    expect(within(list).getByRole("button")).not.toHaveTextContent(/Deploy v/);
   });
 
   it("shows the empty message when there are no runs", async () => {
@@ -940,5 +942,69 @@ describe("spec card and device tab", () => {
       await screen.findByText("Waiting for telemetry…")
     ).toBeInTheDocument();
     expect((await screen.findAllByLabelText("temp")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("fix a failed deploy with a follow-up", () => {
+  const failedDeploy = run("r7", {
+    kind: "rollback",
+    request_text: null,
+    status: "failed",
+    base_version: { id: "v2", number: 2 },
+    target_version: { id: "v1", number: 1 },
+    failure: {
+      code: "VERIFY_FAILED",
+      message: "b:r1:hi: expected fan == true within 200 ms after 1000 ms",
+      details: {},
+    },
+  });
+
+  it("pre-fills the request box and sends the run on the deployed version", async () => {
+    mockData({ runs: [failedDeploy] });
+    const create = vi
+      .spyOn(runsService, "createRun")
+      .mockResolvedValue(run("r8"));
+    renderWorkspace();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Fix with a follow-up" })
+    );
+
+    await waitFor(() => expect(textbox()).toHaveFocus());
+    expect((textbox() as HTMLTextAreaElement).value).toContain(
+      "b:r1:hi: expected fan == true within 200 ms after 1000 ms"
+    );
+    expect(screen.getByText(/Builds on v1/)).toBeInTheDocument();
+    await userEvent.click(sendButton());
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        "s1",
+        expect.objectContaining({ base_version_id: "v1" })
+      )
+    );
+    await waitFor(() => expect(textbox()).toHaveValue(""));
+    expect(screen.queryByText(/Builds on v1/)).not.toBeInTheDocument();
+  });
+
+  it("builds on the current version once the base is cleared", async () => {
+    mockData({ runs: [failedDeploy] });
+    const create = vi
+      .spyOn(runsService, "createRun")
+      .mockResolvedValue(run("r8"));
+    renderWorkspace();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Fix with a follow-up" })
+    );
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Build on the current version instead",
+      })
+    );
+    await userEvent.click(sendButton());
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![1]).not.toHaveProperty("base_version_id");
   });
 });

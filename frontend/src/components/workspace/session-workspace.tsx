@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { FollowupDraft } from "@/components/workspace/deploy-failure-actions";
 import { RequestBox } from "@/components/workspace/request-box";
 import { RunHistory } from "@/components/workspace/run-history";
 import { RunPanel } from "@/components/workspace/run-panel";
@@ -45,6 +46,11 @@ export function SessionWorkspace({ id }: { id: string }) {
   useSessionLive(id);
   // null follows the newest run; an id pins that run.
   const [pinnedRunId, setPinnedRunId] = React.useState<string | null>(null);
+  // A pre-filled follow-up; the counter remounts the request box for each new draft.
+  const [draft, setDraft] = React.useState<{
+    key: number;
+    value: FollowupDraft;
+  } | null>(null);
 
   if (session.isPending) return <WorkspaceSkeleton />;
 
@@ -98,9 +104,14 @@ export function SessionWorkspace({ id }: { id: string }) {
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[2fr_3fr]">
         <div className="flex min-w-0 flex-col gap-8">
           <RequestBox
+            key={draft?.key ?? 0}
             sessionId={id}
             latestRunStatus={latestStatus}
-            onSent={() => setPinnedRunId(null)}
+            draft={draft?.value ?? null}
+            onSent={() => {
+              setPinnedRunId(null);
+              setDraft(null);
+            }}
           />
           {selected ? <SpecCard key={selected.id} run={selected} /> : null}
           <RunHistory
@@ -115,6 +126,9 @@ export function SessionWorkspace({ id }: { id: string }) {
           run={selected}
           sessionId={id}
           deviceMode={device.data?.mode ?? null}
+          onFixWithFollowup={(value) =>
+            setDraft((prev) => ({ key: (prev?.key ?? 0) + 1, value }))
+          }
         />
       </div>
     </div>

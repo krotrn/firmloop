@@ -136,6 +136,7 @@ class RunOut(BaseModel):
     attempts: list[AttemptSummaryOut]
     best_attempt_id: str | None
     result_version: ResultVersionRef | None
+    target_version: VersionRef | None
     failure: RunFailure | None
     provider: str | None
     model: str | None
@@ -263,6 +264,7 @@ def _run_out(
     task = chat.pending(run.id)
     base = versions.get(run.base_version_id) if run.base_version_id else None
     result = versions.get(run.result_version_id) if run.result_version_id else None
+    target = versions.get(run.target_version_id) if run.target_version_id else None
     proposed = repo.run_spec(run.proposed_spec_json)
     confirmed = repo.run_spec(run.confirmed_spec_json)
     shown = proposed or confirmed
@@ -289,6 +291,7 @@ def _run_out(
             if result is None
             else ResultVersionRef(id=result.id, number=result.number, status=result.status)
         ),
+        target_version=None if target is None else VersionRef(id=target.id, number=target.number),
         failure=_failure(run),
         provider=run.provider,
         model=run.model,
@@ -305,7 +308,9 @@ async def runs_out(
 ) -> list[RunOut]:
     """Response bodies for `runs`, reading their attempts and versions in one query each."""
     attempts = await repo.get_attempts_for_runs(engine, [r.id for r in runs])
-    version_ids = {v for r in runs for v in (r.base_version_id, r.result_version_id) if v}
+    version_ids = {
+        v for r in runs for v in (r.base_version_id, r.result_version_id, r.target_version_id) if v
+    }
     versions = await repo.get_versions(engine, version_ids)
     return [_run_out(r, attempts[r.id], versions, registry, chat) for r in runs]
 

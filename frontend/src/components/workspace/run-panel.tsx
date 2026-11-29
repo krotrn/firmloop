@@ -13,6 +13,10 @@ import { TestsTab } from "@/components/tests/tests-tab";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VersionsTab } from "@/components/versions/versions-tab";
+import {
+  DeployFailureActions,
+  type FollowupDraft,
+} from "@/components/workspace/deploy-failure-actions";
 import { runLabel } from "@/components/workspace/run-history";
 import { useCancelRun } from "@/hooks/queries/use-runs";
 import { useChatWait } from "@/hooks/use-chat-wait";
@@ -37,7 +41,15 @@ function When({ label, iso }: { label: string; iso: string }) {
   );
 }
 
-function RunSummary({ run, sessionId }: { run: Run; sessionId: string }) {
+function RunSummary({
+  run,
+  sessionId,
+  onFixWithFollowup,
+}: {
+  run: Run;
+  sessionId: string;
+  onFixWithFollowup: (draft: FollowupDraft) => void;
+}) {
   const cancel = useCancelRun(sessionId);
   const version = run.result_version?.number;
   return (
@@ -75,6 +87,11 @@ function RunSummary({ run, sessionId }: { run: Run; sessionId: string }) {
           {run.failure.message}
         </p>
       )}
+      <DeployFailureActions
+        run={run}
+        sessionId={sessionId}
+        onFixWithFollowup={onFixWithFollowup}
+      />
       <dl className="flex flex-col gap-1 text-sm">
         <When label="Started" iso={run.started_at} />
         {run.finished_at && <When label="Finished" iso={run.finished_at} />}
@@ -87,10 +104,12 @@ export function RunPanel({
   run,
   sessionId,
   deviceMode,
+  onFixWithFollowup = () => {},
 }: {
   run: Run | null;
   sessionId: string;
   deviceMode: DeviceMode | null;
+  onFixWithFollowup?: (draft: FollowupDraft) => void;
 }) {
   const logLines = useRunLog(sessionId, run?.id ?? null);
   const chatWait = useChatWait(
@@ -110,7 +129,11 @@ export function RunPanel({
       <TabsContent value="run" className="pt-4">
         {run ? (
           <div className="flex flex-col gap-8">
-            <RunSummary run={run} sessionId={sessionId} />
+            <RunSummary
+              run={run}
+              sessionId={sessionId}
+              onFixWithFollowup={onFixWithFollowup}
+            />
             <RunTimeline
               run={run}
               deviceMode={deviceMode}
