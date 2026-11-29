@@ -20,7 +20,7 @@ BACKEND_RUN := mkdir -p backend/.venv && docker compose $(BACKEND_RUN_ARGS)
 TEST_COMPOSE := docker compose -p firmloop-test
 TEST_BACKEND_RUN := mkdir -p backend/.venv && $(TEST_COMPOSE) $(BACKEND_RUN_ARGS)
 FRONTEND_RUN_BASE := mkdir -p frontend/node_modules frontend/.next && docker compose run --rm --user $(HOST_USER) -v $(CURDIR)/frontend:/app -v /app/node_modules -v /app/.next \
-	-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/cache -e COREPACK_HOME=/tmp/corepack
+	-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/cache -e COREPACK_HOME=/tmp/corepack -e VITEST_CACHE_DIR=/tmp/cache/vitest
 FRONTEND_RUN := $(FRONTEND_RUN_BASE) frontend
 # Same, with shared/ mounted read-only for the type generator.
 FRONTEND_SHARED_RUN := $(FRONTEND_RUN_BASE) -v $(CURDIR)/shared:/shared:ro frontend
