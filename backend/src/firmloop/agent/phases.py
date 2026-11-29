@@ -562,6 +562,27 @@ class Phases:
             self._callers[run.id] = caller
         return caller
 
+    async def control_caller(self) -> StructuredCaller:
+        """A caller for one control-mode command. The chat app only answers runs, so with the
+        chat provider the fallback answers instead; without a fallback control is unavailable."""
+        settings = await self.settings()
+        try:
+            primary, fallback = self.d.providers(settings)
+        except AppError as exc:
+            if exc.code not in _PROVIDER_SETUP_CODES:
+                raise
+            raise AppError(ErrorCode.LLM_UNAVAILABLE, exc.message, exc.details) from exc
+        if isinstance(primary, ChatProvider):
+            if fallback is None:
+                raise AppError(
+                    ErrorCode.LLM_UNAVAILABLE,
+                    "Control mode needs an API provider. Set a fallback provider, or ask the "
+                    "chat app to use its device tools.",
+                    {"provider": primary.name},
+                )
+            primary, fallback = fallback, None
+        return StructuredCaller(self.d.engine, primary, fallback)
+
     async def base_version(self, run: Run) -> Version | None:
         if run.base_version_id is None:
             return None

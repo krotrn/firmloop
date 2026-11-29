@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Control */
+        post: operations["control_api_control_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/device": {
         parameters: {
             query?: never;
@@ -469,6 +486,14 @@ export interface components {
             /** Tests Total */
             tests_total: number | null;
         };
+        /** BuildRequestIntent */
+        BuildRequestIntent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "build_request";
+        };
         /** ChannelOut */
         ChannelOut: {
             /** Cols */
@@ -553,6 +578,20 @@ export interface components {
         /** ConfirmBody */
         ConfirmBody: {
             spec?: components["schemas"]["Spec"] | null;
+        };
+        /** ControlBody */
+        ControlBody: {
+            /** Text */
+            text: string;
+        };
+        /** ControlOut */
+        ControlOut: {
+            /** Executed */
+            executed: boolean;
+            /** Intent */
+            intent: components["schemas"]["QueryIntent"] | components["schemas"]["OverrideIntent"] | components["schemas"]["OverrideClearIntent"] | components["schemas"]["BuildRequestIntent"] | components["schemas"]["UnknownIntent"];
+            /** Reply */
+            reply: string;
         };
         /** CreateRunBody */
         CreateRunBody: {
@@ -728,6 +767,16 @@ export interface components {
             /** Channel */
             channel: string;
         };
+        /** OverrideClearIntent */
+        OverrideClearIntent: {
+            /** Channel */
+            channel: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "override_clear";
+        };
         /** OverrideCommand */
         OverrideCommand: {
             /**
@@ -742,12 +791,36 @@ export interface components {
             /** Value */
             value: boolean;
         };
+        /** OverrideIntent */
+        OverrideIntent: {
+            /** Channel */
+            channel: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "override";
+            /** Value */
+            value: boolean;
+        };
         /** PatchSessionBody */
         PatchSessionBody: {
             /** Archived */
             archived?: boolean | null;
             /** Title */
             title?: string | null;
+        };
+        /** QueryIntent */
+        QueryIntent: {
+            /** Channel */
+            channel: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "query";
         };
         /** Question */
         Question: {
@@ -1102,6 +1175,14 @@ export interface components {
             /** Test Id */
             test_id: string;
         };
+        /** UnknownIntent */
+        UnknownIntent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "unknown";
+        };
         /** VersionDiffOut */
         VersionDiffOut: {
             /** Code New */
@@ -1187,6 +1268,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description The request failed. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed. */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    control_api_control_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlOut"];
                 };
             };
             /** @description The request failed. */
@@ -3596,6 +3764,7 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const pathsApiSessionsSession_idVersionsGetParametersQueryStatusAnyOf0Values: ReadonlyArray<FlattenedDeepRequired<paths>["/api/sessions/{session_id}/versions"]["get"]["parameters"]["query"]["status"]> = ["candidate", "promoted", "rejected"];
+export const buildRequestIntentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BuildRequestIntent"]["kind"]> = ["build_request"];
 export const channelOutKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChannelOut"]["kind"]> = ["sensor", "actuator", "display"];
 export const chatTaskRefSubmit_toolValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChatTaskRef"]["submit_tool"]> = ["submit_spec", "submit_followup_spec", "submit_code"];
 export const componentOutKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ComponentOut"]["kind"]> = ["sensor", "actuator", "display"];
@@ -3605,7 +3774,10 @@ export const deviceStatusModeValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["VALIDATION", "NOT_FOUND", "INVALID_STATE", "RUN_ACTIVE", "RUN_WAITING", "SPEC_INVALID", "PROVIDER_UNCONFIGURED", "LLM_UNCONFIGURED", "LLM_UNAVAILABLE", "DEVICE_UNAVAILABLE", "DEVICE_BUSY", "NO_FIRMWARE", "PROTO_MISMATCH", "FLASH_FAILED", "NO_HELLO", "FW_MISMATCH", "NO_ACK", "NO_TEST_READY", "BUILD_FAILED", "RUNNER_UNAVAILABLE", "BUILDER_UNAVAILABLE", "DEVICE_SERVICE_UNAVAILABLE", "COMPILE_TIMEOUT", "RUNNER_TIMEOUT", "INTERNAL", "MAX_ATTEMPTS", "MANUAL_FAILED", "VERIFY_FAILED", "BUILD_TIMEOUT", "FLASH_TIMEOUT", "LLM_TIMEOUT", "LLM_SCHEMA_INVALID", "RUN_TIMEOUT", "INTERRUPTED", "CANCELLED_BY_USER", "SUPERSEDED", "LLM_RATE_LIMITED"];
 export const expectationOpValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Expectation"]["op"]> = ["eq", "display_contains", "display_contains_value", "display_row_eq"];
 export const overrideClearCommandActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverrideClearCommand"]["action"]> = ["override_clear"];
+export const overrideClearIntentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverrideClearIntent"]["kind"]> = ["override_clear"];
 export const overrideCommandActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverrideCommand"]["action"]> = ["override"];
+export const overrideIntentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverrideIntent"]["kind"]> = ["override"];
+export const queryIntentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueryIntent"]["kind"]> = ["query"];
 export const rebootCommandActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RebootCommand"]["action"]> = ["reboot"];
 export const ruleCombineValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Rule"]["combine"]> = ["all", "any"];
 export const servicesOutBuilderValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServicesOut"]["builder"]> = ["ok", "down"];
@@ -3621,3 +3793,4 @@ export const settingsUpdateDevice_modeAnyOf0Values: ReadonlyArray<FlattenedDeepR
 export const settingsUpdateLlm_fallback_providerAnyOf0Values: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SettingsUpdate"]["llm_fallback_provider"]> = ["gemini", "ollama", "anthropic", "chat", "fake"];
 export const settingsUpdateLlm_providerAnyOf0Values: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SettingsUpdate"]["llm_provider"]> = ["gemini", "ollama", "anthropic", "chat", "fake"];
 export const testCaseOriginValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TestCase"]["origin"]> = ["scenario", "boundary", "truth_table"];
+export const unknownIntentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UnknownIntent"]["kind"]> = ["unknown"];

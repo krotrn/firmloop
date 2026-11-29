@@ -264,6 +264,19 @@
         "title": "AttemptSummaryOut",
         "type": "object"
       },
+      "BuildRequestIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "build_request",
+            "default": "build_request",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "BuildRequestIntent",
+        "type": "object"
+      },
       "ChannelOut": {
         "properties": {
           "cols": {
@@ -533,6 +546,72 @@
           }
         },
         "title": "ConfirmBody",
+        "type": "object"
+      },
+      "ControlBody": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ControlBody",
+        "type": "object"
+      },
+      "ControlOut": {
+        "additionalProperties": false,
+        "properties": {
+          "executed": {
+            "title": "Executed",
+            "type": "boolean"
+          },
+          "intent": {
+            "discriminator": {
+              "mapping": {
+                "build_request": "#/components/schemas/BuildRequestIntent",
+                "override": "#/components/schemas/OverrideIntent",
+                "override_clear": "#/components/schemas/OverrideClearIntent",
+                "query": "#/components/schemas/QueryIntent",
+                "unknown": "#/components/schemas/UnknownIntent"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QueryIntent"
+              },
+              {
+                "$ref": "#/components/schemas/OverrideIntent"
+              },
+              {
+                "$ref": "#/components/schemas/OverrideClearIntent"
+              },
+              {
+                "$ref": "#/components/schemas/BuildRequestIntent"
+              },
+              {
+                "$ref": "#/components/schemas/UnknownIntent"
+              }
+            ],
+            "title": "Intent"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent",
+          "reply",
+          "executed"
+        ],
+        "title": "ControlOut",
         "type": "object"
       },
       "CreateRunBody": {
@@ -1041,6 +1120,26 @@
         "title": "OverrideClearCommand",
         "type": "object"
       },
+      "OverrideClearIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "kind": {
+            "const": "override_clear",
+            "default": "override_clear",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "title": "OverrideClearIntent",
+        "type": "object"
+      },
       "OverrideCommand": {
         "additionalProperties": false,
         "properties": {
@@ -1073,6 +1172,38 @@
         "title": "OverrideCommand",
         "type": "object"
       },
+      "OverrideIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "duration_ms": {
+            "maximum": 600000.0,
+            "minimum": 1.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "override",
+            "default": "override",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "value",
+          "duration_ms"
+        ],
+        "title": "OverrideIntent",
+        "type": "object"
+      },
       "PatchSessionBody": {
         "additionalProperties": false,
         "properties": {
@@ -1102,6 +1233,26 @@
           }
         },
         "title": "PatchSessionBody",
+        "type": "object"
+      },
+      "QueryIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "kind": {
+            "const": "query",
+            "default": "query",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "title": "QueryIntent",
         "type": "object"
       },
       "Question": {
@@ -2293,6 +2444,19 @@
         "title": "TestResult",
         "type": "object"
       },
+      "UnknownIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "unknown",
+            "default": "unknown",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "UnknownIntent",
+        "type": "object"
+      },
       "VersionDiffOut": {
         "additionalProperties": false,
         "properties": {
@@ -2601,6 +2765,107 @@
         "summary": "Get Attempt",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/control": {
+      "post": {
+        "operationId": "control_api_control_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request failed."
+          }
+        },
+        "summary": "Control",
+        "tags": [
+          "control"
         ]
       }
     },

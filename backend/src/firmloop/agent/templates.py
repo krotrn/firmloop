@@ -118,6 +118,19 @@ def build_understand_prompts(
     return system, user
 
 
+def build_control_prompts(
+    registry: Registry, text: str, *, max_override_ms: int, default_override_ms: int
+) -> tuple[str, str]:
+    """Return ``(system, user)`` messages for a control-mode command."""
+    system = render_prompt(
+        "control_system",
+        channels=list(registry.channels.values()),
+        max_override_ms=max_override_ms,
+        default_override_ms=default_override_ms,
+    )
+    return system, render_prompt("control_user", text=text)
+
+
 def build_code_prompts(
     registry: Registry,
     spec: m.Spec,

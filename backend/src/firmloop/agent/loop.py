@@ -43,6 +43,7 @@ from firmloop.events.models import (
 )
 from firmloop.hardware.registry import Registry
 from firmloop.llm.chat import ChatBridge
+from firmloop.llm.structured import StructuredCaller
 from firmloop.records import Answer, DeviceStatus
 from firmloop.spec import models as m
 from firmloop.spec.validate import validate_spec
@@ -476,6 +477,10 @@ class RunOrchestrator:
                 details = {} if open_run is None else {"run_id": open_run.id}
                 raise AppError(ErrorCode.RUN_ACTIVE, "Another run is in progress.", details)
             yield
+
+    async def control_caller(self) -> StructuredCaller:
+        """The structured caller for one control-mode command."""
+        return await self._phases.control_caller()
 
     async def update_settings(
         self, changes: Mapping[str, object], *, remove: Collection[str] = ()
