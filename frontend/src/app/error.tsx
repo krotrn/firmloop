@@ -22,7 +22,7 @@ export default function Error({
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center p-4">
       <div className="flex max-w-md flex-col items-center text-center">
-        <div className="bg-destructive/10 text-destructive mb-4 rounded-full p-4">
+        <div className="bg-status-fail/10 ring-status-fail/30 mb-4 rounded-full p-4 text-rose-400 ring-1">
           <AlertTriangle className="size-10" />
         </div>
         <h2 className="text-foreground text-2xl font-bold tracking-tight">

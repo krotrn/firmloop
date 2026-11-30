@@ -1,14 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { isTerminal, isWaiting, isWorking } from "@/lib/run-status";
+import { statusTone, TONE_BADGE, TONE_DOT } from "@/lib/status-tone";
 import { cn } from "@/lib/utils";
-
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
-
-interface StatusStyle {
-  label: string;
-  variant: BadgeVariant;
-  className?: string;
-}
 
 const LABELS: Record<string, string> = {
   pending: "Queued",
@@ -25,35 +18,12 @@ const LABELS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-const TERMINAL_VARIANTS: Record<string, BadgeVariant> = {
-  succeeded: "default",
-  failed: "destructive",
-  cancelled: "secondary",
-};
-
-function styleFor(status: string): StatusStyle | undefined {
-  if (isWorking(status)) {
-    return {
-      label: LABELS[status] ?? status,
-      variant: "outline",
-      className: "motion-safe:animate-pulse",
-    };
+function labelFor(status: string): string {
+  if (isWaiting(status)) return "Needs you";
+  if (isWorking(status) || isTerminal(status)) {
+    return Object.hasOwn(LABELS, status) ? LABELS[status] : status;
   }
-  if (isWaiting(status)) {
-    return {
-      label: "Needs you",
-      variant: "outline",
-      className:
-        "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-400",
-    };
-  }
-  if (isTerminal(status)) {
-    return {
-      label: LABELS[status] ?? status,
-      variant: TERMINAL_VARIANTS[status] ?? "outline",
-    };
-  }
-  return undefined;
+  return status;
 }
 
 export function RunStatusBadge({
@@ -63,17 +33,20 @@ export function RunStatusBadge({
   status: string;
   className?: string;
 }) {
-  const style = styleFor(status);
-  if (!style) {
-    return (
-      <Badge variant="outline" className={className}>
-        {status}
-      </Badge>
-    );
-  }
+  const tone = statusTone(status);
   return (
-    <Badge variant={style.variant} className={cn(style.className, className)}>
-      {style.label}
+    <Badge
+      variant="outline"
+      data-tone={tone}
+      className={cn(
+        "tabular-nums",
+        TONE_BADGE[tone],
+        tone === "live" && "motion-safe:animate-pulse",
+        className
+      )}
+    >
+      <span aria-hidden="true" className={cn(TONE_DOT[tone], "size-1.5")} />
+      {labelFor(status)}
     </Badge>
   );
 }

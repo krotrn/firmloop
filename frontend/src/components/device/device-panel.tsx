@@ -30,9 +30,9 @@ export function DevicePanel({ mode }: DevicePanelProps) {
     return (
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-6 w-40" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
         </div>
       </div>
     );
@@ -59,8 +59,45 @@ export function DevicePanel({ mode }: DevicePanelProps) {
   const virtual = mode === "virtual";
   const locked = telemetry !== null && telemetry.mode === "test";
 
+  const sensorSection = (
+    <section className="flex flex-col gap-3" aria-labelledby="device-sensors">
+      <h3
+        id="device-sensors"
+        className="text-muted-foreground text-xs font-medium"
+      >
+        Sensors
+      </h3>
+      {commandError !== null ? (
+        <p role="alert" className="text-destructive text-sm">
+          {commandError}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
+        {sensors.map((channel) => (
+          <SensorControl
+            key={channel.id}
+            channel={channel}
+            value={telemetry?.s[channel.id] ?? neutralValue(channel)}
+            readOnly={!virtual}
+            disabled={locked}
+            onCommit={(value) =>
+              setSensor.mutate(
+                { channel: channel.id, value },
+                {
+                  onSuccess: () => setCommandError(null),
+                  onError: (error) => setCommandError(error.message),
+                }
+              )
+            }
+          />
+        ))}
+      </div>
+    </section>
+  );
+
+  // A wide board pane (the strip above the run tabs) puts the display beside the readings.
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{virtual ? "Virtual" : "Real"}</Badge>
         {telemetry?.mode === "test" ? <Badge>Test running</Badge> : null}
@@ -72,72 +109,53 @@ export function DevicePanel({ mode }: DevicePanelProps) {
         ) : null}
       </div>
 
-      <section className="flex flex-col gap-4" aria-labelledby="device-sensors">
-        <h3 id="device-sensors" className="text-sm font-medium">
-          Sensors
-        </h3>
-        {commandError !== null ? (
-          <p role="alert" className="text-destructive text-sm">
-            {commandError}
-          </p>
-        ) : null}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {sensors.map((channel) => (
-            <SensorControl
-              key={channel.id}
-              channel={channel}
-              value={telemetry?.s[channel.id] ?? neutralValue(channel)}
-              readOnly={!virtual}
-              disabled={locked}
-              onCommit={(value) =>
-                setSensor.mutate(
-                  { channel: channel.id, value },
-                  {
-                    onSuccess: () => setCommandError(null),
-                    onError: (error) => setCommandError(error.message),
-                  }
-                )
-              }
+      <div className="grid gap-5 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:items-start">
+        {display ? (
+          <section
+            className="flex min-w-0 flex-col gap-3"
+            aria-labelledby="device-display"
+          >
+            <h3
+              id="device-display"
+              className="text-muted-foreground text-xs font-medium"
+            >
+              OLED display
+            </h3>
+            <OledDisplay
+              rows={display.rows ?? DEFAULT_ROWS}
+              cols={display.cols ?? DEFAULT_COLS}
+              lines={telemetry?.d ?? []}
             />
-          ))}
+          </section>
+        ) : null}
+
+        <div className="flex min-w-0 flex-col gap-5">
+          {sensorSection}
+
+          {actuators.length > 0 ? (
+            <section
+              className="flex flex-col gap-3"
+              aria-labelledby="device-actuators"
+            >
+              <h3
+                id="device-actuators"
+                className="text-muted-foreground text-xs font-medium"
+              >
+                Actuators
+              </h3>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
+                {actuators.map((channel) => (
+                  <ActuatorIndicator
+                    key={channel.id}
+                    id={channel.id}
+                    on={(telemetry?.a[channel.id] ?? 0) >= 0.5}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
-      </section>
-
-      {actuators.length > 0 ? (
-        <section
-          className="flex flex-col gap-4"
-          aria-labelledby="device-actuators"
-        >
-          <h3 id="device-actuators" className="text-sm font-medium">
-            Actuators
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {actuators.map((channel) => (
-              <ActuatorIndicator
-                key={channel.id}
-                id={channel.id}
-                on={(telemetry?.a[channel.id] ?? 0) >= 0.5}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {display ? (
-        <section
-          className="flex flex-col gap-4"
-          aria-labelledby="device-display"
-        >
-          <h3 id="device-display" className="text-sm font-medium">
-            OLED display
-          </h3>
-          <OledDisplay
-            rows={display.rows ?? DEFAULT_ROWS}
-            cols={display.cols ?? DEFAULT_COLS}
-            lines={telemetry?.d ?? []}
-          />
-        </section>
-      ) : null}
+      </div>
     </div>
   );
 }

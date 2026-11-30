@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { RunStatusBadge } from "@/components/runs/run-status-badge";
+import { statusTone } from "@/lib/status-tone";
 
 const cases: Array<[string, string]> = [
   ["pending", "Queued"],
@@ -42,46 +43,44 @@ describe("RunStatusBadge", () => {
     );
   });
 
-  it("styles failures as destructive and waiting as distinct", () => {
-    const { rerender } = render(<RunStatusBadge status="failed" />);
-    expect(screen.getByText("Failed").className).toContain("text-destructive");
-    rerender(<RunStatusBadge status="awaiting_answer" />);
-    expect(screen.getByText("Needs you").className).toContain("amber");
-  });
-});
-
-describe("RunStatusBadge styling groups", () => {
-  it("uses the positive style for succeeded and secondary for cancelled", () => {
-    const { rerender } = render(<RunStatusBadge status="succeeded" />);
-    expect(screen.getByText("Succeeded").className).toContain("bg-primary");
-    rerender(<RunStatusBadge status="cancelled" />);
-    expect(screen.getByText("Cancelled").className).toContain("bg-secondary");
-  });
-
-  it("uses the outline style for every working status", () => {
-    for (const [status, label] of [
-      ["pending", "Queued"],
-      ["understanding", "Understanding"],
-      ["generating_tests", "Writing tests"],
-      ["coding", "Coding"],
-      ["checking", "Checking"],
-      ["native_testing", "Testing"],
-      ["building", "Building"],
-      ["flashing", "Flashing"],
-      ["verifying", "Verifying"],
+  it("carries the tone of its status", () => {
+    for (const status of [
+      "coding",
+      "awaiting_confirmation",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "weird",
     ]) {
-      const { unmount } = render(<RunStatusBadge status={status} />);
-      const el = screen.getByText(label);
-      expect(el.className).toContain("border-border");
-      expect(el.className).toContain("motion-safe:animate-pulse");
+      const { unmount, container } = render(<RunStatusBadge status={status} />);
+      const badge = container.querySelector("[data-tone]");
+      expect(badge).toHaveAttribute("data-tone", statusTone(status));
       unmount();
     }
+  });
+
+  it("uses distinct tones for failure, waiting and success", () => {
+    const { rerender, container } = render(<RunStatusBadge status="failed" />);
+    expect(container.querySelector("[data-tone]")).toHaveAttribute(
+      "data-tone",
+      "failed"
+    );
+    rerender(<RunStatusBadge status="awaiting_answer" />);
+    expect(container.querySelector("[data-tone]")).toHaveAttribute(
+      "data-tone",
+      "waiting"
+    );
+    rerender(<RunStatusBadge status="succeeded" />);
+    expect(container.querySelector("[data-tone]")).toHaveAttribute(
+      "data-tone",
+      "ok"
+    );
   });
 
   it("treats prototype keys as unknown statuses", () => {
     render(<RunStatusBadge status="constructor" />);
     const el = screen.getByText("constructor");
-    expect(el.className).toContain("border-border");
+    expect(el).toHaveAttribute("data-tone", "idle");
     expect(el.className).not.toContain("animate-pulse");
   });
 });

@@ -1,0 +1,5 @@
+id: t25_press_counter
+tier: 4
+request: "Count the button presses and show the count on the first row of the display as Presses: N, starting at 0."
+followups:
+  - "Make the count go back to 0 on the press after it reaches 3."

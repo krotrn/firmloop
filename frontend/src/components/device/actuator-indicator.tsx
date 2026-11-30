@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { TONE_DOT } from "@/lib/status-tone";
 
 export interface ActuatorIndicatorProps {
   id: string;
@@ -11,18 +11,16 @@ export function ActuatorIndicator({ id, on }: ActuatorIndicatorProps) {
     <div
       role="group"
       aria-label={`${id} ${state}`}
-      className="flex items-center justify-between gap-3 rounded-xl border p-4"
+      className="border-border bg-background/40 flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
     >
-      <span className="text-sm font-medium">{id}</span>
+      <span className="truncate font-mono text-sm">{id}</span>
       <span className="flex items-center gap-2 text-sm">
+        <span aria-hidden className={on ? TONE_DOT.ok : TONE_DOT.idle} />
         <span
-          aria-hidden
-          className={cn(
-            "size-2.5 rounded-full transition-colors motion-reduce:transition-none",
-            on ? "bg-primary" : "bg-muted-foreground/30"
-          )}
-        />
-        <span className={on ? "text-foreground" : "text-muted-foreground"}>
+          className={
+            on ? "text-foreground font-medium" : "text-muted-foreground"
+          }
+        >
           {state}
         </span>
       </span>

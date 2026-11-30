@@ -9,6 +9,7 @@ import {
 
 import type { ChatWaitState } from "@/hooks/use-chat-wait";
 import { isTerminal } from "@/lib/run-status";
+import { TONE_TEXT, type StatusTone } from "@/lib/status-tone";
 import { runSteps, type RunStep, type StepState } from "@/lib/run-steps";
 import { cn } from "@/lib/utils";
 import type { DeviceStatus } from "@/services/device.service";
@@ -16,30 +17,22 @@ import type { Run } from "@/services/runs.service";
 
 const STATE_VIEW: Record<
   StepState,
-  { Icon: LucideIcon; text: string; className: string; spin?: boolean }
+  { Icon: LucideIcon; text: string; tone: StatusTone; spin?: boolean }
 > = {
-  done: { Icon: CheckCircle2Icon, text: "Done", className: "text-foreground" },
+  done: { Icon: CheckCircle2Icon, text: "Done", tone: "ok" },
   current: {
     Icon: Loader2Icon,
     text: "In progress",
-    className: "text-foreground",
+    tone: "live",
     spin: true,
   },
   waiting: {
     Icon: HourglassIcon,
     text: "Waiting for you",
-    className: "text-foreground",
+    tone: "waiting",
   },
-  failed: {
-    Icon: XCircleIcon,
-    text: "Failed",
-    className: "text-destructive",
-  },
-  pending: {
-    Icon: CircleDashedIcon,
-    text: "Pending",
-    className: "text-muted-foreground",
-  },
+  failed: { Icon: XCircleIcon, text: "Failed", tone: "failed" },
+  pending: { Icon: CircleDashedIcon, text: "Pending", tone: "idle" },
 };
 
 const CHAT_STEP_KEY = "chat" as const;
@@ -83,7 +76,10 @@ export function RunTimeline({
       aria-labelledby="run-timeline-heading"
       className="flex flex-col gap-3"
     >
-      <h3 id="run-timeline-heading" className="text-sm font-medium">
+      <h3
+        id="run-timeline-heading"
+        className="text-muted-foreground text-xs font-semibold tracking-wider uppercase"
+      >
         Steps
       </h3>
       <ol className="flex flex-col gap-2">
@@ -98,25 +94,37 @@ export function RunTimeline({
             <li
               key={step.key}
               aria-current={active ? "step" : undefined}
+              data-tone={view.tone}
               className={cn(
-                "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm",
-                view.className
+                "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-1.5 text-sm",
+                step.state === "current" &&
+                  "bg-brand/10 ring-brand/30 ring-1 ring-inset"
               )}
             >
               <view.Icon
                 aria-hidden="true"
                 className={cn(
                   "size-4 shrink-0",
+                  TONE_TEXT[view.tone],
                   view.spin && "motion-safe:animate-spin"
                 )}
               />
-              <span className={cn(active && "font-medium")}>{step.label}</span>
+              <span
+                className={cn(
+                  active ? "text-foreground font-medium" : "text-foreground/90",
+                  step.state === "pending" && "text-muted-foreground"
+                )}
+              >
+                {step.label}
+              </span>
               {step.note && (
                 <span className="text-muted-foreground text-xs">
                   ({step.note})
                 </span>
               )}
-              <span className="text-muted-foreground text-xs">{text}</span>
+              <span className={cn("text-xs", TONE_TEXT[view.tone])}>
+                {text}
+              </span>
             </li>
           );
         })}

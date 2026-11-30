@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { useId, useState } from "react";
 
 import { ScenarioEditor } from "@/components/spec/scenario-editor";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +22,14 @@ import {
 import { useHardware } from "@/hooks/queries/use-hardware";
 import { describeExpectation } from "@/lib/expectation-words";
 import { isApiError } from "@/lib/fetcher";
+import { isWaiting, isWorking } from "@/lib/run-status";
 import {
   msToSeconds,
   validateScenarios,
   wasEdited,
   type Scenario,
 } from "@/lib/spec-edit";
+import { cn } from "@/lib/utils";
 import type { Run } from "@/services/runs.service";
 import type { components } from "@/types/generated/api";
 
@@ -97,6 +100,20 @@ function removedLine(run: Run): string | null {
     ...(run.spec_diff?.rules.removed ?? []),
   ];
   return ids.length > 0 ? `Removed: ${ids.join(", ")}` : null;
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+function specCounts(spec: Spec): string {
+  return `${plural(spec.rules.length, "rule")} · ${plural(spec.scenarios.length, "scenario")}`;
+}
+
+function statusGroup(status: string): string {
+  if (isWorking(status)) return "working";
+  if (isWaiting(status)) return "waiting";
+  return "terminal";
 }
 
 function ErrorText({ error, spec }: { error: unknown; spec: Spec }) {
@@ -218,6 +235,9 @@ function SpecView({
     setScenarios(next);
   };
   const confirmSpec: Spec = { ...spec, scenarios };
+  // Only the read-only view folds away; the views that wait for the user stay open.
+  const [open, setOpen] = useState(!readOnly);
+  const contentId = useId();
 
   return (
     <Card>
@@ -228,102 +248,130 @@ function SpecView({
             <Badge variant="secondary">Changed</Badge>
           ) : null}
         </CardTitle>
-        <p className="text-sm">{spec.summary}</p>
+        <p className="text-sm break-words">{spec.summary}</p>
+        {readOnly ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {specCounts(spec)}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={open}
+              aria-controls={open ? contentId : undefined}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? "Hide spec" : "Show spec"}
+              <ChevronDownIcon
+                aria-hidden="true"
+                data-icon="inline-end"
+                className={cn(
+                  "motion-safe:transition-transform",
+                  open && "rotate-180"
+                )}
+              />
+            </Button>
+          </div>
+        ) : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        {run.boundaries.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <h3 className="text-muted-foreground text-xs font-medium">
-              Boundaries
-            </h3>
-            <ul className="list-disc pl-5 text-sm">
-              {run.boundaries.map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {spec.rules.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <h3 className="text-muted-foreground text-xs font-medium">Rules</h3>
-            {spec.rules.map((r) => (
-              <div
-                key={r.id}
-                className="flex flex-wrap items-center gap-2 text-sm"
-              >
-                <span>{r.description}</span>
-                {diffBadge(r.id, diff?.rules)}
-              </div>
-            ))}
-          </div>
-        ) : null}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-muted-foreground text-xs font-medium">
-            Scenarios
-          </h3>
-          {editing ? (
-            <ScenarioEditor
-              value={scenarios}
-              onChange={editScenarios}
-              channels={channels}
-            />
-          ) : (
-            shown.map((s) => (
-              <div key={s.id} className="flex flex-col gap-1">
-                <div className="flex flex-wrap gap-1.5 empty:hidden">
-                  {diffBadge(s.id, diff?.scenarios)}
-                  {unchanged(s.id) ? null : (
-                    <Badge variant="secondary">Edited</Badge>
-                  )}
-                </div>
-                <ScenarioSummary scenario={s} />
-              </div>
-            ))
-          )}
-        </div>
-        {removed ? (
-          <p className="text-muted-foreground text-sm">{removed}</p>
-        ) : null}
-        {rejecting ? (
-          <div className="flex flex-col gap-2">
-            <Textarea
-              aria-label="What should change?"
-              value={feedback}
-              maxLength={MAX_TEXT}
-              onChange={(e) => {
-                reject.reset();
-                setFeedback(e.target.value);
-              }}
-            />
-            <div className="flex gap-2">
-              <Button
-                variant="destructive"
-                disabled={
-                  feedbackTrimmed.length < 1 ||
-                  feedbackTrimmed.length > MAX_TEXT ||
-                  reject.isPending
-                }
-                onClick={() => reject.mutate(feedbackTrimmed)}
-              >
-                Send feedback
-              </Button>
-              <Button variant="ghost" onClick={() => setRejecting(false)}>
-                Cancel
-              </Button>
+      {open ? (
+        <CardContent id={contentId} className="flex flex-col gap-5">
+          {run.boundaries.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              <h3 className="text-muted-foreground text-xs font-medium">
+                Boundaries
+              </h3>
+              <ul className="list-disc pl-5 text-sm">
+                {run.boundaries.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
             </div>
+          ) : null}
+          {spec.rules.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-muted-foreground text-xs font-medium">
+                Rules
+              </h3>
+              {spec.rules.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex flex-wrap items-center gap-2 text-sm"
+                >
+                  <span>{r.description}</span>
+                  {diffBadge(r.id, diff?.rules)}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-3">
+            <h3 className="text-muted-foreground text-xs font-medium">
+              Scenarios
+            </h3>
+            {editing ? (
+              <ScenarioEditor
+                value={scenarios}
+                onChange={editScenarios}
+                channels={channels}
+              />
+            ) : (
+              shown.map((s) => (
+                <div key={s.id} className="flex flex-col gap-1">
+                  <div className="flex flex-wrap gap-1.5 empty:hidden">
+                    {diffBadge(s.id, diff?.scenarios)}
+                    {unchanged(s.id) ? null : (
+                      <Badge variant="secondary">Edited</Badge>
+                    )}
+                  </div>
+                  <ScenarioSummary scenario={s} />
+                </div>
+              ))
+            )}
           </div>
-        ) : null}
-        {issues.length > 0 ? (
-          <p role="alert" className="text-destructive text-sm">
-            {issues.length === 1
-              ? "1 problem to fix before you can confirm."
-              : `${issues.length} problems to fix before you can confirm.`}
-            {editing ? "" : " Choose Edit scenarios to see them."}
-          </p>
-        ) : null}
-        <ErrorText error={confirm.error} spec={confirmSpec} />
-        <ErrorText error={reject.error} spec={confirmSpec} />
-      </CardContent>
+          {removed ? (
+            <p className="text-muted-foreground text-sm">{removed}</p>
+          ) : null}
+          {rejecting ? (
+            <div className="flex flex-col gap-2">
+              <Textarea
+                aria-label="What should change?"
+                value={feedback}
+                maxLength={MAX_TEXT}
+                onChange={(e) => {
+                  reject.reset();
+                  setFeedback(e.target.value);
+                }}
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant="destructive"
+                  disabled={
+                    feedbackTrimmed.length < 1 ||
+                    feedbackTrimmed.length > MAX_TEXT ||
+                    reject.isPending
+                  }
+                  onClick={() => reject.mutate(feedbackTrimmed)}
+                >
+                  Send feedback
+                </Button>
+                <Button variant="ghost" onClick={() => setRejecting(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : null}
+          {issues.length > 0 ? (
+            <p role="alert" className="text-destructive text-sm">
+              {issues.length === 1
+                ? "1 problem to fix before you can confirm."
+                : `${issues.length} problems to fix before you can confirm.`}
+              {editing ? "" : " Choose Edit scenarios to see them."}
+            </p>
+          ) : null}
+          <ErrorText error={confirm.error} spec={confirmSpec} />
+          <ErrorText error={reject.error} spec={confirmSpec} />
+        </CardContent>
+      ) : null}
       {readOnly ? null : (
         <CardFooter className="flex flex-wrap gap-2">
           <Button
@@ -374,7 +422,7 @@ export function SpecCard({ run }: { run: Run }) {
   if (run.confirmed_spec) {
     return (
       <SpecView
-        key={`${run.id}:${run.status}`}
+        key={`${run.id}:${statusGroup(run.status)}`}
         run={run}
         spec={run.confirmed_spec}
         readOnly

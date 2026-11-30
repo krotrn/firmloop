@@ -136,7 +136,7 @@ export function RequestBox({
 
   return (
     <form
-      className="flex flex-col gap-3"
+      className="border-border bg-card flex flex-col gap-3 rounded-xl border p-3 shadow-sm shadow-black/20"
       onSubmit={(event) => {
         event.preventDefault();
         void send();
@@ -154,6 +154,7 @@ export function RequestBox({
             : "Ask for a value, or switch an output for a while"
         }
         rows={3}
+        className="min-h-24 border-white/5 bg-black/30 shadow-[inset_0_1px_3px_rgb(0_0_0/0.45)] dark:bg-black/30"
         autoFocus={draft !== null}
         readOnly={dictation.listening}
         onChange={(event) => {
@@ -203,7 +204,7 @@ export function RequestBox({
           <div
             role="group"
             aria-label="Mode"
-            className="bg-muted flex rounded-lg p-0.5"
+            className="bg-background/60 border-border flex rounded-lg border p-0.5"
           >
             {(["build", "control"] as const).map((m) => (
               <Button

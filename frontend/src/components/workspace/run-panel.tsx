@@ -3,7 +3,6 @@
 import { Loader2Icon } from "lucide-react";
 
 import { CodeTab } from "@/components/code/code-tab";
-import { DevicePanel } from "@/components/device/device-panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { AttemptsList } from "@/components/run/attempts-list";
 import { RunLog } from "@/components/run/run-log";
@@ -12,7 +11,6 @@ import { RunStatusBadge } from "@/components/runs/run-status-badge";
 import { TestsTab } from "@/components/tests/tests-tab";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VersionsTab } from "@/components/versions/versions-tab";
 import {
   DeployFailureActions,
   type FollowupDraft,
@@ -27,6 +25,12 @@ import type { DeviceStatus } from "@/services/device.service";
 import type { Run } from "@/services/runs.service";
 
 type DeviceMode = DeviceStatus["mode"];
+
+const TABS = [
+  ["run", "Run"],
+  ["code", "Code"],
+  ["tests", "Tests"],
+] as const;
 
 function When({ label, iso }: { label: string; iso: string }) {
   return (
@@ -119,12 +123,19 @@ export function RunPanel({
   );
   return (
     <Tabs defaultValue="run" className="min-w-0">
-      <TabsList className="w-full justify-start overflow-x-auto overflow-y-hidden">
-        <TabsTrigger value="run">Run</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
-        <TabsTrigger value="tests">Tests</TabsTrigger>
-        <TabsTrigger value="versions">Versions</TabsTrigger>
-        <TabsTrigger value="device">Device</TabsTrigger>
+      <TabsList
+        variant="line"
+        className="border-border w-full justify-start gap-4 overflow-x-auto overflow-y-hidden rounded-none border-b px-0"
+      >
+        {TABS.map(([value, label]) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="after:bg-brand flex-none px-1 group-data-horizontal/tabs:after:bottom-[-4px]"
+          >
+            {label}
+          </TabsTrigger>
+        ))}
       </TabsList>
       <TabsContent value="run" className="pt-4">
         {run ? (
@@ -166,19 +177,6 @@ export function RunPanel({
           <EmptyState
             title="No tests yet"
             description="Tests appear here once a run writes them."
-          />
-        )}
-      </TabsContent>
-      <TabsContent value="versions" className="pt-4">
-        <VersionsTab sessionId={sessionId} />
-      </TabsContent>
-      <TabsContent value="device" className="pt-4">
-        {deviceMode ? (
-          <DevicePanel mode={deviceMode} />
-        ) : (
-          <EmptyState
-            title="No device details"
-            description="Board details appear here once they are available."
           />
         )}
       </TabsContent>

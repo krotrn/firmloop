@@ -13,7 +13,7 @@ export function OledDisplay({ rows, cols, lines }: OledDisplayProps) {
     <div
       role="group"
       aria-label="Display"
-      className="w-fit max-w-full overflow-x-auto rounded-xl bg-neutral-950 p-4 font-mono text-sm leading-6 text-emerald-300"
+      className="w-fit max-w-full overflow-x-auto rounded-lg border border-white/10 bg-black p-3 font-mono text-[13px] leading-5 text-emerald-300 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.03),inset_0_0_24px_rgb(16_185_129/0.06)]"
     >
       {shown.map((line, index) => (
         <div key={index} className="whitespace-pre" data-testid="oled-line">

@@ -26,7 +26,7 @@ import {
   useArchiveSession,
   useUpdateSession,
 } from "@/hooks/queries/use-sessions";
-import { cn } from "@/lib/utils";
+import { TONE_DOT } from "@/lib/status-tone";
 import type { DeviceStatus } from "@/services/device.service";
 import type { Session } from "@/services/sessions.service";
 
@@ -79,7 +79,7 @@ function TitleEditor({ session }: { session: Session }) {
           onClick={open}
           title="Rename session"
           aria-label={`Rename session: ${session.title}`}
-          className="group hover:bg-muted/60 focus-visible:ring-ring/50 flex max-w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-left text-2xl font-semibold tracking-tight transition-colors outline-none focus-visible:ring-[3px]"
+          className="group hover:bg-muted/60 focus-visible:ring-ring/50 flex max-w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-left text-xl font-semibold tracking-tight transition-colors outline-none focus-visible:ring-[3px] sm:text-2xl"
         >
           <span className="truncate">{session.title}</span>
           <PencilIcon
@@ -206,16 +206,13 @@ function DeviceLine({
   }
   return (
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-      <span className="border-border text-foreground rounded-full border px-2 py-0.5 text-xs font-medium">
+      <span className="border-border bg-card text-foreground rounded-full border px-2.5 py-0.5 text-xs font-medium">
         {device.mode}
       </span>
       <span className="flex items-center gap-1.5">
         <span
           aria-hidden="true"
-          className={cn(
-            "size-2 rounded-full",
-            device.connected ? "bg-green-500" : "bg-muted-foreground/40"
-          )}
+          className={device.connected ? TONE_DOT.ok : TONE_DOT.idle}
         />
         {device.connected ? "connected" : "disconnected"}
       </span>
@@ -246,7 +243,7 @@ function BoardOwnerNotice({
   return (
     <p
       role="status"
-      className="border-border bg-muted/50 rounded-lg border px-3 py-2 text-sm"
+      className="border-status-wait/30 bg-status-wait/10 rounded-lg border px-3 py-2 text-sm"
     >
       Board runs{" "}
       <Link
@@ -273,12 +270,12 @@ export function SessionHeader({
 }) {
   const number = session.current_version?.number;
   return (
-    <header className="mb-8 flex flex-col gap-3">
+    <header className="border-border mb-6 flex flex-col gap-3 border-b pb-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-60 items-center">
           <TitleEditor session={session} />
         </div>
-        <span className="text-muted-foreground text-sm tabular-nums">
+        <span className="text-muted-foreground font-mono text-sm tabular-nums">
           {number != null ? `v${number}` : "No version yet"}
         </span>
         <ArchiveMenu sessionId={session.id} />

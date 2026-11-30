@@ -17,14 +17,14 @@ function isActive(pathname: string, href: string): boolean {
 export function Header() {
   const pathname = usePathname();
   return (
-    <header className="border-border/40 bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
+    <header className="border-border/60 bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur-md">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
         <Link
           href="/"
           aria-label={siteConfig.name}
           className="flex items-center gap-2 text-lg font-bold"
         >
-          <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg font-extrabold shadow-sm">
+          <span className="from-brand shadow-brand/30 flex size-8 items-center justify-center rounded-lg bg-gradient-to-br to-[#5b8cff] text-sm font-extrabold text-white shadow-lg">
             FL
           </span>
           <span aria-hidden="true" className="hidden sm:inline">
@@ -43,7 +43,7 @@ export function Header() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "hover:text-foreground text-sm font-medium transition-colors",
+                  "hover:text-foreground focus-visible:ring-brand/60 rounded-sm text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                   active ? "text-foreground" : "text-muted-foreground"
                 )}
               >

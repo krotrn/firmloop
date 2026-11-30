@@ -1,0 +1,55 @@
+- id: s1
+  title: Quiet without motion
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false, hold_ms: 1000 }
+        - { channel: led, op: eq, value: false, hold_ms: 1000 }
+- id: s2
+  title: Motion starts the alarm and it stays on after the motion stops
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false }
+    - at_ms: 1000
+      set: { motion: true }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 300 }
+    - at_ms: 1500
+      set: { motion: false }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 1000 }
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 1000 }
+- id: s3
+  title: A button press ends the alarm
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false }
+    - at_ms: 1000
+      set: { motion: true }
+    - at_ms: 1500
+      set: { motion: false }
+      expect:
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 800 }
+    - at_ms: 3000
+      set: { button: true }
+    - at_ms: 3200
+      set: { button: false }
+      expect:
+        - { channel: buzzer, op: eq, value: false, within_ms: 200, hold_ms: 800 }
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 800 }
+- id: s4
+  title: Button press without an alarm changes nothing
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: buzzer, op: eq, value: false }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+      expect:
+        - { channel: buzzer, op: eq, value: false, hold_ms: 800 }
+        - { channel: led, op: eq, value: false, hold_ms: 800 }

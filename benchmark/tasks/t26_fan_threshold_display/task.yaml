@@ -1,0 +1,6 @@
+id: t26_fan_threshold_display
+tier: 4
+request: "Turn the fan on when the temperature is above 28 degrees."
+followups:
+  - "Change the threshold to 30 degrees."
+  - "Also show the temperature on the first row of the display, like Temp: 25.3C."

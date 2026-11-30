@@ -35,14 +35,14 @@ test("a request becomes a verified program that the virtual board accepts comman
   await page.getByRole("tab", { name: "Tests" }).click();
   await expect(page.getByText(/^(\d+) of \1 passed$/)).toBeVisible();
 
-  await page.getByRole("tab", { name: "Device" }).click();
-  await expect(page.getByRole("group", { name: "fan off" })).toBeVisible();
+  const board = page.getByRole("complementary", { name: "Board" });
+  await expect(board.getByRole("group", { name: "fan off" })).toBeVisible();
   const command = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/device/command") &&
       response.request().method() === "POST"
   );
-  await page.getByRole("slider", { name: "temp" }).press("End");
+  await board.getByRole("slider", { name: "temp" }).press("End");
   expect((await command).ok()).toBe(true);
-  await expect(page.getByRole("group", { name: "fan on" })).toBeVisible();
+  await expect(board.getByRole("group", { name: "fan on" })).toBeVisible();
 });

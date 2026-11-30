@@ -82,4 +82,32 @@ describe("RunTimeline", () => {
     );
     expect(screen.queryByText("Waiting for chat")).not.toBeInTheDocument();
   });
+
+  it("tags every step with its tone", () => {
+    const tones = () =>
+      within(screen.getByRole("list"))
+        .getAllByRole("listitem")
+        .map((li) => li.getAttribute("data-tone"));
+    const { rerender } = render(<RunTimeline run={run()} deviceMode="real" />);
+    expect(tones()).toEqual([
+      "ok",
+      "ok",
+      "ok",
+      "live",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+    ]);
+    rerender(
+      <RunTimeline
+        run={run({ status: "awaiting_confirmation" })}
+        deviceMode="real"
+      />
+    );
+    expect(tones()).toContain("waiting");
+    rerender(<RunTimeline run={run({ status: "failed" })} deviceMode="real" />);
+    expect(tones()).toContain("failed");
+  });
 });

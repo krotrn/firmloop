@@ -38,8 +38,8 @@ function RunRow({
         aria-current={selected ? "true" : undefined}
         onClick={() => onSelect(run.id)}
         className={cn(
-          "hover:bg-muted/60 focus-visible:ring-ring/50 flex w-full flex-col gap-1.5 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
-          selected && "bg-muted"
+          "hover:bg-foreground/5 focus-visible:ring-brand/60 flex w-full flex-col gap-1.5 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
+          selected && "bg-brand/10 ring-brand/30 ring-1 ring-inset"
         )}
       >
         <span className="line-clamp-2 text-sm font-medium break-words">
@@ -137,11 +137,11 @@ export function RunHistory({
     <section aria-labelledby="run-history-heading">
       <h2
         id="run-history-heading"
-        className="text-muted-foreground mb-3 text-sm font-medium"
+        className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase"
       >
         Runs
       </h2>
-      <div className="border-border bg-card overflow-hidden rounded-xl border">
+      <div className="border-border bg-card overflow-hidden rounded-xl border shadow-sm shadow-black/20">
         {body}
       </div>
     </section>

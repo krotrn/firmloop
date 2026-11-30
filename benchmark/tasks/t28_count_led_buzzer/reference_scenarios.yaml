@@ -1,0 +1,77 @@
+- id: s1
+  title: Starts at zero with everything off
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 0", within_ms: 200, hold_ms: 800 }
+        - { channel: led, op: eq, value: false, hold_ms: 800 }
+        - { channel: buzzer, op: eq, value: false, hold_ms: 800 }
+- id: s2
+  title: One press shows 1 and leaves the LED and buzzer off
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 1", within_ms: 200, hold_ms: 400 }
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 400 }
+        - { channel: buzzer, op: eq, value: false, within_ms: 200, hold_ms: 400 }
+- id: s3
+  title: Second press turns the LED and buzzer on
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+    - at_ms: 1500
+      set: { button: true }
+    - at_ms: 1700
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 2", within_ms: 200, hold_ms: 400 }
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 400 }
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 400 }
+- id: s4
+  title: Third press keeps counting and the LED and buzzer stay on
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+    - at_ms: 1500
+      set: { button: true }
+    - at_ms: 1700
+      set: { button: false }
+    - at_ms: 2000
+      set: { button: true }
+    - at_ms: 2200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 3", within_ms: 200, hold_ms: 400 }
+        - { channel: led, op: eq, value: true, within_ms: 200, hold_ms: 400 }
+        - { channel: buzzer, op: eq, value: true, within_ms: 200, hold_ms: 400 }
+- id: s5
+  title: Holding the button counts once
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 1", within_ms: 200, hold_ms: 1000 }
+        - { channel: led, op: eq, value: false, within_ms: 200, hold_ms: 1000 }
+    - at_ms: 2500
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 1, value: "Count: 1", within_ms: 200, hold_ms: 600 }

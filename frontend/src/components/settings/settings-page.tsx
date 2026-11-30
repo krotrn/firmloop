@@ -46,10 +46,10 @@ function parseAttempts(text: string): number | null {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+      <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
         {title}
       </h2>
-      <div className="border-border bg-card divide-border divide-y rounded-xl border">
+      <div className="border-border bg-card divide-border divide-y rounded-xl border shadow-sm shadow-black/20">
         {children}
       </div>
     </section>

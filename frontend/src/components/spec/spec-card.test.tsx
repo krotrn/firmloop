@@ -313,13 +313,67 @@ describe("SpecCard", () => {
     expect(screen.queryByText("bad")).toBeNull();
   });
 
-  it("is read-only for a confirmed spec on a finished run", () => {
+  it("is read-only for a confirmed spec on a finished run", async () => {
     renderCard(
       run({ status: "succeeded", proposed_spec: null, confirmed_spec: spec() })
     );
     expect(screen.getByText("Fan on when hot")).toBeVisible();
-    expect(screen.queryByRole("button")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Show spec" }));
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
     expect(screen.queryByText("New")).toBeNull();
+  });
+
+  it("starts a confirmed spec collapsed with its counts", () => {
+    renderCard(
+      run({ status: "succeeded", proposed_spec: null, confirmed_spec: spec() })
+    );
+    expect(screen.getByText("Fan on when hot")).toBeVisible();
+    expect(screen.getByText("1 rule · 2 scenarios")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Show spec" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    expect(screen.queryByText("Hot room")).toBeNull();
+  });
+
+  it("opens and closes a confirmed spec", async () => {
+    renderCard(
+      run({ status: "succeeded", proposed_spec: null, confirmed_spec: spec() })
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Show spec" }));
+    expect(screen.getByText("Hot room")).toBeVisible();
+    const hide = screen.getByRole("button", { name: "Hide spec" });
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(hide);
+    expect(screen.queryByText("Hot room")).toBeNull();
+  });
+
+  it("keeps the open choice while the run stays in the same status group", async () => {
+    const { rerunWith } = renderCard(
+      run({ status: "coding", proposed_spec: null, confirmed_spec: spec() })
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Show spec" }));
+    rerunWith(
+      run({ status: "building", proposed_spec: null, confirmed_spec: spec() })
+    );
+    expect(screen.getByText("Hot room")).toBeVisible();
+    rerunWith(
+      run({ status: "succeeded", proposed_spec: null, confirmed_spec: spec() })
+    );
+    expect(screen.queryByText("Hot room")).toBeNull();
+    expect(screen.getByRole("button", { name: "Show spec" })).toBeVisible();
+  });
+
+  it("counts no rules for a spec without rules", () => {
+    renderCard(
+      run({
+        status: "succeeded",
+        proposed_spec: null,
+        confirmed_spec: { ...spec(), rules: [] },
+      })
+    );
+    expect(screen.getByText("0 rules · 2 scenarios")).toBeVisible();
   });
 
   it("shows rules read-only with their description and diff badge", () => {
@@ -508,12 +562,13 @@ describe("SpecCard", () => {
     );
   });
 
-  it("shows the confirmed spec read-only for a failed run too", () => {
+  it("shows the confirmed spec read-only for a failed run too", async () => {
     renderCard(
       run({ status: "failed", proposed_spec: null, confirmed_spec: spec() })
     );
     expect(screen.getByText("Confirmed spec")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Show spec" }));
     expect(screen.getByText("Hot room")).toBeVisible();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
   });
 });

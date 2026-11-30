@@ -38,9 +38,9 @@ function VersionRow({
   const canRollback = !(isCurrent && isOnBoard);
   const reasonId = `rollback-reason-${version.id}`;
   return (
-    <li className="flex flex-col gap-2 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-sm font-semibold tabular-nums">
+    <li className="flex flex-col gap-1.5 px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span className="font-mono text-sm font-semibold tabular-nums">
           v{version.number}
         </span>
         <Badge variant="outline">
@@ -49,9 +49,11 @@ function VersionRow({
         {isCurrent && <Badge variant="secondary">Current</Badge>}
         {isOnBoard && <Badge variant="success">On board</Badge>}
       </div>
-      <p className="line-clamp-2 text-sm break-words">{version.spec.summary}</p>
-      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="text-muted-foreground line-clamp-2 text-xs break-words">
+        {version.spec.summary}
+      </p>
+      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-xs">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="tabular-nums">{version.tests_total} tests</span>
           {version.promoted_at && (
             <time
@@ -62,14 +64,14 @@ function VersionRow({
             </time>
           )}
         </span>
-        <span className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onDiff}>
+        <span className="flex items-center gap-1.5">
+          <Button variant="outline" size="xs" onClick={onDiff}>
             Diff
           </Button>
           {canRollback && (
             <Button
               variant="outline"
-              size="sm"
+              size="xs"
               disabled={rollbackDisabled}
               aria-describedby={rollbackBlocked ? reasonId : undefined}
               onClick={onRollback}
@@ -93,7 +95,7 @@ function VersionRow({
   );
 }
 
-export function VersionsTab({ sessionId }: { sessionId: string }) {
+export function VersionsList({ sessionId }: { sessionId: string }) {
   const versions = useSessionVersions(sessionId);
   const session = useSession(sessionId);
   const device = useDevice();
@@ -133,7 +135,7 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
     body = (
       <div role="status" aria-label="Loading versions" className="space-y-px">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="space-y-2 px-4 py-3">
+          <div key={i} className="space-y-2 px-3 py-2.5">
             <Skeleton className="h-4 w-1/4" />
             <Skeleton className="h-3 w-3/4" />
           </div>
@@ -142,18 +144,22 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
     );
   } else if (versions.isError && !versions.data) {
     body = (
-      <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
+      <div className="flex flex-col items-center gap-3 px-3 py-6 text-center">
         <p role="alert" className="text-muted-foreground text-sm">
           {versions.error.message}
         </p>
-        <Button variant="outline" onClick={() => void versions.refetch()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void versions.refetch()}
+        >
           Retry
         </Button>
       </div>
     );
   } else if (items.length === 0) {
     body = (
-      <p className="text-muted-foreground px-4 py-8 text-center text-sm">
+      <p className="text-muted-foreground px-3 py-6 text-center text-xs">
         No verified versions yet. A version appears here after a run passes its
         tests.
       </p>
@@ -180,7 +186,7 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
           ))}
         </ul>
         {versions.hasNextPage && (
-          <div className="border-border flex flex-col items-center gap-2 border-t p-3">
+          <div className="border-border flex flex-col items-center gap-2 border-t p-2">
             {versions.isFetchNextPageError && (
               <p role="alert" className="text-destructive text-sm">
                 {versions.error?.message}
@@ -188,6 +194,7 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
             )}
             <Button
               variant="ghost"
+              size="sm"
               onClick={() => void versions.fetchNextPage()}
               disabled={versions.isFetchingNextPage}
             >
@@ -206,11 +213,11 @@ export function VersionsTab({ sessionId }: { sessionId: string }) {
     <section aria-labelledby="versions-heading">
       <h2
         id="versions-heading"
-        className="text-muted-foreground mb-3 text-sm font-medium"
+        className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase"
       >
         Versions
       </h2>
-      <div className="border-border bg-card overflow-hidden rounded-xl border">
+      <div className="border-border bg-card overflow-hidden rounded-xl border shadow-sm shadow-black/20">
         {body}
       </div>
       {diffVersion && (

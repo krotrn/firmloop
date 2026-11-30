@@ -1,0 +1,64 @@
+- id: s1
+  title: Display starts at zero and counts the first presses
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 1", within_ms: 200, hold_ms: 400 }
+    - at_ms: 2000
+      set: { button: true }
+    - at_ms: 2200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 2", within_ms: 200, hold_ms: 400 }
+- id: s2
+  title: Holding the button counts once
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 1", within_ms: 200, hold_ms: 1000 }
+    - at_ms: 2500
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 1", within_ms: 200, hold_ms: 600 }
+- id: s3
+  title: Count reaches 3 and goes back to 0 on the next press
+  steps:
+    - at_ms: 0
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 0", within_ms: 200 }
+    - at_ms: 1000
+      set: { button: true }
+    - at_ms: 1200
+      set: { button: false }
+    - at_ms: 1500
+      set: { button: true }
+    - at_ms: 1700
+      set: { button: false }
+    - at_ms: 2000
+      set: { button: true }
+    - at_ms: 2200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 3", within_ms: 200, hold_ms: 400 }
+    - at_ms: 3000
+      set: { button: true }
+    - at_ms: 3200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 0", within_ms: 200, hold_ms: 400 }
+    - at_ms: 4000
+      set: { button: true }
+    - at_ms: 4200
+      set: { button: false }
+      expect:
+        - { channel: display, op: display_row_eq, row: 0, value: "Presses: 1", within_ms: 200, hold_ms: 400 }

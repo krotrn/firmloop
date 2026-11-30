@@ -32,7 +32,7 @@ export function ChatConnect() {
   return (
     <div className="space-y-2 px-4 py-4">
       <div className="flex items-center justify-between gap-3">
-        <code className="bg-muted min-w-0 rounded-md px-2 py-1 text-xs break-all">
+        <code className="bg-background/60 border-border min-w-0 rounded-md border px-2 py-1 text-xs break-all">
           {CHAT_CONNECT_COMMAND}
         </code>
         <Button

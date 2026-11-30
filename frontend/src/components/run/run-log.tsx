@@ -31,7 +31,10 @@ export function RunLog({ lines }: { lines: RunLogLine[] }) {
 
   return (
     <section aria-labelledby="run-log-heading" className="flex flex-col gap-3">
-      <h3 id="run-log-heading" className="text-sm font-medium">
+      <h3
+        id="run-log-heading"
+        className="text-muted-foreground text-xs font-semibold tracking-wider uppercase"
+      >
         Log
       </h3>
       <div
@@ -41,7 +44,7 @@ export function RunLog({ lines }: { lines: RunLogLine[] }) {
         aria-live="polite"
         tabIndex={0}
         onScroll={onScroll}
-        className="bg-muted/40 focus-visible:ring-ring/50 max-h-64 min-h-24 overflow-auto rounded-md border p-3 font-mono text-xs focus-visible:ring-3 focus-visible:outline-none"
+        className="border-border focus-visible:ring-brand/60 max-h-64 min-h-24 overflow-auto rounded-lg border bg-black/30 p-3 font-mono text-xs focus-visible:ring-3 focus-visible:outline-none"
       >
         {lines.length === 0 ? (
           <p className="text-muted-foreground">
@@ -53,8 +56,8 @@ export function RunLog({ lines }: { lines: RunLogLine[] }) {
               key={line.id}
               className={cn(
                 "break-words whitespace-pre-wrap",
-                line.level === "warn" && "text-amber-700 dark:text-amber-400",
-                line.level === "error" && "text-destructive font-medium"
+                line.level === "warn" && "text-status-wait",
+                line.level === "error" && "font-medium text-rose-400"
               )}
             >
               {PREFIX[line.level]}

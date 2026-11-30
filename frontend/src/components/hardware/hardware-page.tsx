@@ -30,7 +30,7 @@ function dash(value: string | number | null): string {
 function ComponentCard({ component }: { component: HardwareComponent }) {
   const pins = Object.entries(component.pins);
   return (
-    <li className="border-border bg-card space-y-3 rounded-xl border p-4">
+    <li className="border-border bg-card space-y-3 rounded-xl border p-4 shadow-sm shadow-black/20">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-sm font-medium">{component.name}</h3>
         <span className="text-muted-foreground text-xs capitalize">
@@ -123,7 +123,7 @@ function ChannelsTable({ channels }: { channels: HardwareChannel[] }) {
       role="region"
       aria-label="Channels"
       tabIndex={0}
-      className="border-border bg-card focus-visible:ring-ring/50 overflow-x-auto rounded-xl border outline-none focus-visible:ring-3"
+      className="border-border bg-card focus-visible:ring-brand/60 overflow-x-auto rounded-xl border outline-none focus-visible:ring-3"
     >
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Channels</caption>
@@ -203,7 +203,7 @@ export function HardwarePage() {
     body = (
       <div className="space-y-10">
         <section className="space-y-4">
-          <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
             Components
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
@@ -213,7 +213,7 @@ export function HardwarePage() {
           </ul>
         </section>
         <section className="space-y-4">
-          <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
             Channels
           </h2>
           <ChannelsTable channels={hardware.data.channels} />

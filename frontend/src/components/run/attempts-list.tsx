@@ -53,7 +53,10 @@ export function AttemptsList({ run }: { run: Run }) {
       aria-labelledby="run-attempts-heading"
       className="flex flex-col gap-3"
     >
-      <h3 id="run-attempts-heading" className="text-sm font-medium">
+      <h3
+        id="run-attempts-heading"
+        className="text-muted-foreground text-xs font-semibold tracking-wider uppercase"
+      >
         Attempts
       </h3>
       {run.attempts.length === 0 ? (
@@ -65,10 +68,10 @@ export function AttemptsList({ run }: { run: Run }) {
           role="region"
           aria-label="Attempts table"
           tabIndex={0}
-          className="focus-visible:ring-ring/50 overflow-x-auto rounded-md focus-visible:ring-3 focus-visible:outline-none"
+          className="focus-visible:ring-brand/60 overflow-x-auto rounded-md focus-visible:ring-3 focus-visible:outline-none"
         >
           <table className="w-full text-left text-sm tabular-nums">
-            <thead className="text-muted-foreground text-xs">
+            <thead className="text-muted-foreground text-xs tracking-wide uppercase">
               <tr>
                 <th scope="col" className="py-1 pr-3 font-medium">
                   Attempt
@@ -95,7 +98,10 @@ export function AttemptsList({ run }: { run: Run }) {
             </thead>
             <tbody>
               {run.attempts.map((attempt) => (
-                <tr key={attempt.id} className="border-t align-top">
+                <tr
+                  key={attempt.id}
+                  className="border-border/60 border-t align-top"
+                >
                   <th scope="row" className="py-2 pr-3 font-medium">
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
                       #{attempt.number}
@@ -118,7 +124,7 @@ export function AttemptsList({ run }: { run: Run }) {
                   <td className="py-2 pr-3 whitespace-nowrap">
                     {tests(attempt)}
                   </td>
-                  <td className="py-2 whitespace-nowrap">
+                  <td className="py-2 font-mono whitespace-nowrap">
                     {duration(attempt.duration_ms)}
                   </td>
                 </tr>

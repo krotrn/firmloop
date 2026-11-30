@@ -37,7 +37,7 @@ function SessionRow({ session }: { session: Session }) {
     <li>
       <Link
         href={`/sessions/${encodeURIComponent(session.id)}`}
-        className="hover:bg-muted/60 focus-visible:ring-ring/50 focus-visible:bg-muted/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-3.5 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
+        className="hover:bg-foreground/5 focus-visible:ring-brand/60 focus-visible:bg-foreground/5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-3.5 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
       >
         <span className="min-w-0 flex-1 basis-full truncate text-sm font-medium sm:basis-48">
           {session.title}
@@ -171,7 +171,7 @@ export function SessionsPage() {
           action={newSession}
         />
       ) : (
-        <div className="border-border bg-card overflow-hidden rounded-xl border">
+        <div className="border-border bg-card overflow-hidden rounded-xl border shadow-sm shadow-black/20">
           {body}
         </div>
       )}

@@ -14,6 +14,7 @@ import { deviceService, type DeviceStatus } from "@/services/device.service";
 import { settingsService } from "@/services/settings.service";
 import { hardwareService } from "@/services/hardware.service";
 import { runsService, type Run } from "@/services/runs.service";
+import * as versionsService from "@/services/session-versions.service";
 import { sessionsService, type Session } from "@/services/sessions.service";
 import { FakeWebSocket } from "../../../tests/fake-websocket";
 
@@ -85,6 +86,9 @@ function mockData({
       .spyOn(runsService, "listSessionRuns")
       .mockResolvedValue({ items: runs, next_cursor: null }),
     getDevice: vi.spyOn(deviceService, "getDevice").mockResolvedValue(device),
+    listVersions: vi
+      .spyOn(versionsService, "listSessionVersions")
+      .mockResolvedValue({ items: [], next_cursor: null }),
     getSettings: vi.spyOn(settingsService, "getSettings").mockResolvedValue({
       auto_approve: false,
       available_providers: ["gemini", "chat"],
@@ -118,6 +122,10 @@ function renderWorkspace(id = "s1") {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(hardwareService, "getHardware").mockResolvedValue({
+    components: [],
+    channels: [],
+  });
   push.mockReset();
   FakeWebSocket.reset();
   vi.stubGlobal("WebSocket", FakeWebSocket);
@@ -589,9 +597,11 @@ describe("run history and run panel", () => {
     expect(
       await screen.findByText("Code appears here once a run writes it.")
     ).toBeVisible();
-    for (const name of ["Tests", "Versions", "Device"]) {
-      expect(screen.getByRole("tab", { name })).toBeVisible();
-    }
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Run",
+      "Code",
+      "Tests",
+    ]);
   });
 });
 
@@ -906,7 +916,7 @@ describe("switching sessions", () => {
   });
 });
 
-describe("spec card and device tab", () => {
+describe("spec card and board pane", () => {
   beforeEach(() => {
     vi.spyOn(hardwareService, "getHardware").mockResolvedValue({
       components: [],
@@ -939,14 +949,111 @@ describe("spec card and device tab", () => {
     expect(await screen.findByText("Which fan?")).toBeVisible();
   });
 
-  it("shows the device panel for the board's mode in the Device tab", async () => {
+  it("shows runs, versions and the board without clicking a tab", async () => {
     mockData();
     renderWorkspace();
-    await userEvent.click(await screen.findByRole("tab", { name: "Device" }));
+    const side = await screen.findByRole("complementary", {
+      name: "Runs and versions",
+    });
     expect(
-      await screen.findByText("Waiting for telemetry…")
+      within(side).getByRole("heading", { name: "Versions" })
     ).toBeInTheDocument();
-    expect((await screen.findAllByLabelText("temp")).length).toBeGreaterThan(0);
+    const board = screen.getByRole("complementary", { name: "Board" });
+    expect(
+      await within(board).findByText("Waiting for telemetry…")
+    ).toBeInTheDocument();
+    expect(
+      (await within(board).findAllByLabelText("temp")).length
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Run" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Versions" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Device" })).toBeNull();
+  });
+
+  it("board pane shows the empty state when device details are missing", async () => {
+    mockData();
+    vi.spyOn(deviceService, "getDevice").mockRejectedValue(
+      new ApiError(500, "INTERNAL", "boom")
+    );
+    renderWorkspace();
+    const board = await screen.findByRole("complementary", { name: "Board" });
+    expect(
+      await within(board).findByText("No device details")
+    ).toBeInTheDocument();
+  });
+
+  const confirmedSpec = {
+    summary: "Fan on when hot",
+    rules: [],
+    scenarios: [
+      {
+        id: "s1",
+        title: "Hot room",
+        given: {},
+        steps: [{ at_ms: 0, set: { temp: 30 }, expect: [] }],
+      },
+    ],
+  };
+
+  it("a confirmed spec starts collapsed and opens on click", async () => {
+    mockData({
+      runs: [
+        run("r1", {
+          confirmed_spec: confirmedSpec,
+          boundaries: [],
+        } as Partial<Run>),
+      ],
+    });
+    renderWorkspace();
+    const show = await screen.findByRole("button", { name: "Show spec" });
+    expect(show).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Hot room")).toBeNull();
+    await userEvent.click(show);
+    expect(screen.getByText("Hot room")).toBeVisible();
+  });
+
+  it("spec waiting for confirmation is expanded, then collapses once confirmed", async () => {
+    const data = mockData({
+      runs: [
+        run("r1", {
+          status: "awaiting_confirmation",
+          proposed_spec: confirmedSpec,
+          confirmed_spec: null,
+          boundaries: [],
+          spec_diff: null,
+        } as Partial<Run>),
+      ],
+    });
+    renderWorkspace();
+    expect(
+      await screen.findByRole("button", { name: "Confirm" })
+    ).toBeVisible();
+    expect(screen.getByText("Hot room")).toBeVisible();
+
+    data.listRuns.mockResolvedValue({
+      items: [
+        run("r1", {
+          status: "coding",
+          proposed_spec: null,
+          confirmed_spec: confirmedSpec,
+          boundaries: [],
+        } as Partial<Run>),
+      ],
+      next_cursor: null,
+    });
+    act(() =>
+      FakeWebSocket.last.receive({
+        type: "run.status",
+        ts: TS,
+        run_id: "r1",
+        session_id: "s1",
+        status: "coding",
+        previous_status: "awaiting_confirmation",
+      })
+    );
+    const show = await screen.findByRole("button", { name: "Show spec" });
+    expect(show).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
   });
 });
 

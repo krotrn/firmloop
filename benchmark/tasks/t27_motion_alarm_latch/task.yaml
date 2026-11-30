@@ -1,0 +1,5 @@
+id: t27_motion_alarm_latch
+tier: 4
+request: "When motion is detected, turn the buzzer on and keep it on until the button is pressed."
+followups:
+  - "Also turn the LED on whenever the buzzer is on."

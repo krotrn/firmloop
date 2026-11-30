@@ -1,0 +1,6 @@
+id: t28_count_led_buzzer
+tier: 4
+request: "Count the button presses and show the count on the second row of the display as Count: N, starting at 0. Turn the LED on when the count reaches 3."
+followups:
+  - "Change it so the LED turns on when the count reaches 2 instead."
+  - "Also turn the buzzer on while the LED is on."

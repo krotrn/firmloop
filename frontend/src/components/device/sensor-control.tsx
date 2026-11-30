@@ -79,17 +79,20 @@ export function SensorControl({
   const [min, max] = channel.range ?? [0, 100];
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border p-4">
+    <div className="border-border bg-background/40 flex flex-col gap-2.5 rounded-lg border px-3 py-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span id={labelId} className="text-sm font-medium">
+        <span
+          id={labelId}
+          className="text-muted-foreground truncate font-mono text-xs"
+        >
           {channel.id}
         </span>
         {isBool ? (
-          <span className="text-muted-foreground text-sm">
+          <span className="font-mono text-lg tabular-nums">
             {shown >= 0.5 ? "on" : "off"}
           </span>
         ) : (
-          <span className="text-sm tabular-nums">{valueText}</span>
+          <span className="font-mono text-lg tabular-nums">{valueText}</span>
         )}
       </div>
       {readOnly ? null : isBool ? (

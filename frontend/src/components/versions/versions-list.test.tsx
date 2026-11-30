@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { VersionsTab } from "@/components/versions/versions-tab";
+import { VersionsList } from "@/components/versions/versions-list";
 import { ApiError } from "@/lib/fetcher";
 import { CancelWaitingProvider } from "@/providers/cancel-waiting-provider";
 import { deviceService, type DeviceStatus } from "@/services/device.service";
@@ -80,7 +80,7 @@ const setup = (
   render(
     <QueryClientProvider client={queryClient}>
       <CancelWaitingProvider>
-        <VersionsTab sessionId="s1" />
+        <VersionsList sessionId="s1" />
       </CancelWaitingProvider>
     </QueryClientProvider>
   );
@@ -92,12 +92,19 @@ const row = async (n: number) => {
   return heading.closest("li") as HTMLElement;
 };
 
-describe("VersionsTab", () => {
+describe("VersionsList", () => {
   beforeEach(() => {
     vi.spyOn(sessionsService, "getSession").mockResolvedValue(session(null));
   });
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("has a Versions heading", async () => {
+    setup([]);
+    expect(
+      await screen.findByRole("heading", { name: "Versions" })
+    ).toBeInTheDocument();
   });
 
   it("shows an empty state", async () => {
@@ -146,7 +153,7 @@ describe("VersionsTab", () => {
         }
       >
         <CancelWaitingProvider>
-          <VersionsTab sessionId="s1" />
+          <VersionsList sessionId="s1" />
         </CancelWaitingProvider>
       </QueryClientProvider>
     );

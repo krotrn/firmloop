@@ -31,4 +31,7 @@ dist/
 .DS_Store
 .idea/
 
+# Local design mockups and review scratch
+.superpowers/
+
 # shared/schemas/*.json is generated but committed (do not ignore)

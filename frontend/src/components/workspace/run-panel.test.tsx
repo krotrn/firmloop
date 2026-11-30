@@ -24,12 +24,6 @@ vi.mock("@/components/code/code-tab", async () => {
   };
 });
 
-vi.mock("@/components/versions/versions-tab", () => ({
-  VersionsTab: ({ sessionId }: { sessionId: string }) => (
-    <p>Versions for {sessionId}</p>
-  ),
-}));
-
 vi.mock("@/components/tests/tests-tab", () => ({
   TestsTab: ({ run }: { run: { id: string } }) => <p>Tests for {run.id}</p>,
 }));
@@ -178,12 +172,15 @@ describe("RunPanel Code and Tests tabs", () => {
   });
 });
 
-describe("RunPanel Versions tab", () => {
-  it("shows the session's versions even without a selected run", async () => {
+describe("RunPanel tabs", () => {
+  it("has exactly the Run, Code and Tests tabs", () => {
     render(<RunPanel run={null} sessionId="s1" deviceMode="real" />, {
       wrapper: Wrapper,
     });
-    await userEvent.click(screen.getByRole("tab", { name: "Versions" }));
-    expect(screen.getByText("Versions for s1")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Run",
+      "Code",
+      "Tests",
+    ]);
   });
 });
